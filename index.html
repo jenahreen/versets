@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mes versets</title>
+<meta name="claude:search" content="A daily game for children to learn Bible verses by heart in French (Louis Segond 1910). Each day it proposes one new short verse to learn in four levels (fill the blanks, rebuild, first-letter hints, write it alone) and a review challenge of verses already learnt, with harder ones coming back more often. Punctuation is always shown automatically. Includes the whole Bible to pick any verse.">
+<meta name="theme-color" content="#2346b8">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Versets">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1430);--ink:light-dark(#1b1f3b,#f3f4ff);--soft:light-dark(#5b6084,#aab0d8);
+--band:#2346b8;--line:light-dark(#e4e6f3,#2a3160);--card:light-dark(#f4f5fb,#1a2046);
+--l1:#ff5fb8;--l2:#2fa8ff;--l3:#7ccf12;--l4:#ffb703;--bad:#ff4d4d;--slot:light-dark(#dfe3f7,#2d356b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Fredoka,"Trebuchet MS",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+button:focus-visible{outline:3px solid var(--l2);outline-offset:2px}
+.screen{display:none;min-height:100dvh;flex-direction:column}
+.screen.on{display:flex}
+.tabbed{padding-bottom:calc(env(safe-area-inset-bottom) + 84px)}
+header{background:var(--band);color:#fff;padding:calc(env(safe-area-inset-top) + 18px) 0 22px}
+header h1{margin:0;font-size:40px;line-height:1.05;font-weight:700}
+header p{margin:6px 0 0;opacity:.92}
+.streak{display:inline-flex;align-items:center;gap:6px;margin-top:10px;background:rgba(255,255,255,.16);border-radius:999px;padding:4px 14px 4px 8px;font-weight:600}
+.streak svg{width:24px;height:24px}
+.top{display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top) + 10px) 12px 4px}
+.icon{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;flex:none}
+.icon:active{background:var(--card)}
+.icon svg{width:28px;height:28px}
+.wrap{max-width:640px;width:100%;margin:0 auto;padding:0 16px}
+h2{font-size:34px;line-height:1.05;margin:8px 0 10px;font-weight:700}
+h3{font-size:22px;margin:22px 0 10px;font-weight:600}
+.muted{color:var(--soft)}
+/* today cards */
+.big-card{border-radius:26px;padding:20px;margin-top:16px;color:#fff}
+.big-card .lab{font-size:15px;font-weight:600;opacity:.9}
+.big-card .ref{font-size:28px;font-weight:700;line-height:1.1;margin:4px 0 8px}
+.big-card .txt{font-size:19px;line-height:1.45;margin:0 0 14px}
+.big-card .go{display:block;width:100%;background:#fff;border-radius:999px;padding:13px;font-size:21px;font-weight:600;text-align:center}
+.big-card .lnk{display:block;margin:10px auto 0;color:#fff;opacity:.9;font-size:16px;text-decoration:underline;min-height:44px}
+.new{background:#c2187a}.new .go{color:#c2187a}
+.rev{background:#0b6fc4}.rev .go{color:#0b6fc4}
+.ok{background:#3f7d06}.ok .go{color:#3f7d06}
+.dots{display:flex;gap:6px;flex:none}
+.dots i{width:14px;height:14px;border-radius:50%;background:var(--slot)}
+.big-card .dots i{background:rgba(255,255,255,.3)}
+.big-card .dots i.f{background:#fff}
+/* lists */
+.list{display:grid;gap:10px;padding:6px 0 20px}
+.vc{display:flex;align-items:center;gap:14px;text-align:left;background:var(--card);border-radius:20px;padding:14px 16px;width:100%}
+.vc:active{transform:scale(.98)}
+.vc b{display:block;font-size:19px;font-weight:600}
+.vc span{display:block;color:var(--soft);font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vc .t{flex:1}
+.vc .lvl{display:inline-block;font-size:14px;font-weight:600;border-radius:999px;padding:3px 10px;flex:none;color:#fff;white-space:nowrap}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;padding-bottom:12px}
+.grid.n{grid-template-columns:repeat(auto-fill,minmax(56px,1fr))}
+.gb{background:var(--card);border-radius:14px;padding:12px 6px;font-weight:500;font-size:16px;min-height:52px;line-height:1.15}
+.gb:active{background:var(--slot)}
+.vrow{display:flex;gap:10px;text-align:left;padding:10px 6px;border-bottom:1px solid var(--line);width:100%;font-size:17px}
+.vrow sup{font-weight:700;color:var(--band);font-size:14px;min-width:24px}
+:root[data-theme=dark] .vrow sup{color:var(--l2)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .vrow sup{color:var(--l2)}}
+.crumbs{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:8px 0 12px}
+.crumbs button{background:var(--card);border-radius:999px;padding:6px 14px;font-weight:600;min-height:40px}
+/* tabbar */
+nav{position:fixed;left:0;right:0;bottom:0;display:none;background:var(--bg);border-top:2px solid var(--line);padding:6px 0 calc(env(safe-area-inset-bottom) + 6px);z-index:5}
+nav.on{display:flex}
+nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:14px;font-weight:600;color:var(--soft);min-height:56px}
+nav button svg{width:26px;height:26px}
+nav button.sel{color:var(--band)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) nav button.sel{color:var(--l2)}}
+:root[data-theme=dark] nav button.sel{color:var(--l2)}
+/* verse screen */
+.vtext{font-size:22px;line-height:1.45;margin:0 0 18px}
+.lv{display:block;width:100%;text-align:left;border-radius:24px;padding:18px 20px;margin-bottom:12px;color:#fff}
+.lv .row{display:flex;align-items:center;gap:14px}
+.lv svg{width:40px;height:40px;flex:none}
+.lv b{display:block;font-size:26px;line-height:1.1;font-weight:700}
+.lv small{font-size:17px;opacity:.95}
+.lv .st{margin-left:auto;font-size:22px;letter-spacing:2px;flex:none}
+.lv .go{display:block;margin-top:14px;border:3px solid #fff;border-radius:999px;text-align:center;padding:10px;font-weight:600;font-size:20px}
+.lv:not(.next) .go{display:none}
+.c1{background:#c2187a}.c2{background:#0b6fc4}.c3{background:#3f7d06}.c4{background:#b86e00}
+.pick[hidden]{display:none}.pick{display:block;width:100%;border-radius:999px;padding:14px;font-size:19px;font-weight:600;background:var(--band);color:#fff;margin:0 0 18px}
+/* play */
+#play .top b{font-size:17px;flex:1;text-align:center;line-height:1.2}
+.bar{height:10px;background:var(--slot);border-radius:9px;margin:0 16px 6px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;border-radius:9px;transition:width .25s}
+#stage{flex:1;overflow-y:auto;padding:10px 0 16px}
+#pref{font-size:22px;font-weight:700;margin:0 0 6px;color:var(--hl)}
+#verse{font-size:26px;line-height:1.9;margin:0}
+.w{display:inline-block;border-radius:8px}
+.slot{display:inline-block;min-width:1.6em;border-bottom:4px solid var(--soft);line-height:1.2;text-align:center;color:var(--soft);vertical-align:baseline}
+.slot.cur{border-color:var(--hl);background:color-mix(in srgb,var(--hl) 18%,transparent);color:var(--ink)}
+.slot .ghost{opacity:.35}
+.just{animation:pop .35s}
+@keyframes pop{50%{transform:scale(1.25)}}
+#pad{padding:12px 10px calc(env(safe-area-inset-bottom) + 12px);border-top:2px solid var(--line);background:var(--bg);position:sticky;bottom:0}
+.bank{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.chip{font-size:22px;font-weight:500;padding:10px 18px;min-height:54px;border-radius:16px;background:var(--card);border:3px solid var(--line)}
+.chip:active{transform:scale(.95)}
+.kb{display:grid;gap:7px;max-width:560px;margin:0 auto}
+.kr{display:flex;gap:5px;justify-content:center}
+.k{flex:1;max-width:52px;height:56px;border-radius:12px;background:var(--card);border:2px solid var(--line);font-size:24px;font-weight:600}
+.k:active{background:var(--slot)}
+.shake{animation:shake .35s;border-color:var(--bad)!important;color:var(--bad)}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.glow{animation:glow 1s 2}
+@keyframes glow{50%{border-color:var(--hl);background:color-mix(in srgb,var(--hl) 30%,transparent)}}
+.tools{display:flex;justify-content:center;margin-top:10px}
+.help{font-size:18px;font-weight:600;padding:8px 22px;border-radius:999px;border:2px solid var(--line);color:var(--soft);min-height:44px}
+/* done */
+#done{align-items:center;justify-content:center;text-align:center;padding:24px;position:relative;overflow:hidden}
+#done h2{font-size:44px}
+.big{font-size:64px;letter-spacing:6px;color:var(--l4);margin:6px 0 4px}
+#done p{font-size:20px;color:var(--soft);margin:0 0 26px}
+.btn{display:block;width:min(340px,100%);margin:0 auto 12px;border-radius:999px;padding:16px;font-size:22px;font-weight:600;background:var(--band);color:#fff}
+.btn.alt{background:none;border:3px solid var(--line);color:var(--ink)}
+.btn[hidden]{display:none}
+.cf{position:absolute;top:-20px;width:12px;height:18px;border-radius:3px;animation:fall 2.6s ease-in forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+.note{font-size:14px;color:var(--soft);margin:18px 0}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<section class="screen tabbed on" id="today">
+  <header><div class="wrap"><h1>Mes versets</h1><p id="hello">Un nouveau verset chaque jour.</p><div id="streak"></div></div></header>
+  <div class="wrap" id="todayBody"></div>
+</section>
+
+<section class="screen tabbed" id="mine">
+  <header><div class="wrap"><h1>Appris</h1><p id="mineSub"></p></div></header>
+  <div class="wrap"><div class="list" id="mineList"></div></div>
+</section>
+
+<section class="screen tabbed" id="bible">
+  <header><div class="wrap"><h1>La Bible</h1><p>Louis Segond 1910. Choisis n’importe quel verset.</p></div></header>
+  <div class="wrap" id="bibleBody"></div>
+</section>
+
+<section class="screen" id="verseScr">
+  <div class="top"><button class="icon" id="back1" aria-label="Retour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><span style="flex:1"></span><button class="icon" id="say" aria-label="Écouter le verset"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></button></div>
+  <div class="wrap">
+    <h2 id="vref"></h2>
+    <p class="vtext" id="vtext"></p>
+    <button class="pick" id="pickBtn" hidden>Apprendre ce verset aujourd’hui</button>
+    <div id="levels"></div>
+  </div>
+</section>
+
+<section class="screen" id="play">
+  <div class="top"><button class="icon" id="back2" aria-label="Arrêter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button><b id="ptitle"></b><span class="icon"></span></div>
+  <div class="bar"><i id="pbar"></i></div>
+  <div id="stage"><div class="wrap"><p id="pref"></p><p id="verse"></p></div></div>
+  <div id="pad"></div>
+</section>
+
+<section class="screen" id="done">
+  <h2 id="dtitle">Bravo !</h2>
+  <div class="big" id="dstars"></div>
+  <p id="dmsg"></p>
+  <button class="btn" id="dnext"></button>
+  <button class="btn alt" id="dagain">Rejouer</button>
+  <button class="btn alt" id="dback">Retour</button>
+</section>
+
+<nav id="tabs">
+  <button data-t="today" class="sel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>Aujourd’hui</button>
+  <button data-t="mine"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="m12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z"/></svg>Appris</button>
+  <button data-t="bible"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M3 5.5c3-1 6-1 9 1 3-2 6-2 9-1V19c-3-1-6-1-9 1-3-2-6-2-9-1z"/><path d="M12 6.5V20"/></svg>Bible</button>
+</nav>
+
+<script>
+const FAMOUS=[["JHN 11:35", "Jean 11:35", "Jésus pleura."], ["1TH 5:16-17", "1 Thessaloniciens 5:16-17", "Soyez toujours joyeux. Priez sans cesse."], ["LUK 1:37", "Luc 1:37", "Car rien n’est impossible à Dieu."], ["PHP 4:13", "Philippiens 4:13", "Je puis tout par celui qui me fortifie."], ["GEN 1:1", "Genèse 1:1", "Au commencement, Dieu créa les cieux et la terre."], ["PSA 23:1", "Psaume 23:1", "L’Éternel est mon berger: je ne manquerai de rien."], ["HEB 13:8", "Hébreux 13:8", "Jésus-Christ est le même hier, aujourd’hui, et éternellement."], ["PSA 56:4", "Psaume 56:4", "Quand je suis dans la crainte,\nEn toi je me confie."], ["PSA 150:6", "Psaume 150:6", "Que tout ce qui respire loue l’Éternel!\nLouez l’Éternel!"], ["PHP 4:4", "Philippiens 4:4", "Réjouissez-vous toujours dans le Seigneur; je le répète, réjouissez-vous."], ["EPH 6:1", "Éphésiens 6:1", "Enfants, obéissez à vos parents, selon le Seigneur, car cela est juste."], ["ROM 3:23", "Romains 3:23", "Car tous ont péché et sont privés de la gloire de Dieu;"], ["PSA 136:1", "Psaume 136:1", "Louez l’Éternel, car il est bon,\nCar sa miséricorde dure à toujours!"], ["1JN 4:19", "1 Jean 4:19", "Pour nous, nous l’aimons, parce qu’il nous a aimés le premier."], ["1JN 4:8", "1 Jean 4:8", "Celui qui n’aime pas n’a pas connu Dieu, car Dieu est amour."], ["PSA 119:105", "Psaume 119:105", "Ta parole est une lampe à mes pieds,\nEt une lumière sur mon sentier."], ["JHN 10:11", "Jean 10:11", "Je suis le bon berger. Le bon berger donne sa vie pour ses brebis."], ["PSA 121:2", "Psaume 121:2", "Le secours me vient de l’Éternel,\nQui a fait les cieux et la terre."], ["JHN 1:1", "Jean 1:1", "Au commencement était la Parole, et la Parole était avec Dieu, et la Parole était Dieu."], ["MAT 11:28", "Matthieu 11:28", "Venez à moi, vous tous qui êtes fatigués et chargés, et je vous donnerai du repos."], ["MAT 5:14", "Matthieu 5:14", "Vous êtes la lumière du monde. Une ville située sur une montagne ne peut être cachée;"], ["MAT 7:7", "Matthieu 7:7", "Demandez, et l’on vous donnera; cherchez, et vous trouverez; frappez, et l’on vous ouvrira."], ["ACT 16:31", "Actes 16:31", "Paul et Silas répondirent: Crois au Seigneur Jésus, et tu seras sauvé, toi et ta famille."], ["1PE 5:7", "1 Pierre 5:7", "et déchargez-vous sur lui de tous vos soucis, car lui-même prend soin de vous."], ["PRO 3:5", "Proverbes 3:5", "Confie-toi en l’Éternel de tout ton cœur,\nEt ne t’appuie pas sur ta sagesse;"], ["PSA 46:2", "Psaume 46:2", "Dieu est pour nous un refuge et un appui,\nUn secours qui ne manque jamais dans la détresse."], ["MAT 6:33", "Matthieu 6:33", "Cherchez premièrement le royaume et la justice de Dieu; et toutes ces choses vous seront données par-dessus."], ["JHN 14:6", "Jean 14:6", "Jésus lui dit: Je suis le chemin, la vérité, et la vie. Nul ne vient au Père que par moi."], ["1JN 1:9", "1 Jean 1:9", "Si nous confessons nos péchés, il est fidèle et juste pour nous les pardonner, et pour nous purifier de toute iniquité."], ["EXO 20:12", "Exode 20:12", "Honore ton père et ta mère, afin que tes jours se prolongent dans le pays que l’Éternel, ton Dieu, te donne."], ["PSA 118:24", "Psaume 118:24", "C’est ici la journée que l’Éternel a faite:\nQu’elle soit pour nous un sujet d’allégresse et de joie!"], ["MAT 22:37", "Matthieu 22:37", "Jésus lui répondit: Tu aimeras le Seigneur, ton Dieu, de tout ton cœur, de toute ton âme, et de toute ta pensée."], ["GEN 1:27", "Genèse 1:27", "Dieu créa l’homme à son image, il le créa à l’image de Dieu, il créa l’homme et la femme."], ["LUK 2:11", "Luc 2:11", "c’est qu’aujourd’hui, dans la ville de David, il vous est né un Sauveur, qui est le Christ, le Seigneur."], ["ROM 8:28", "Romains 8:28", "Nous savons, du reste, que toutes choses concourent au bien de ceux qui aiment Dieu, de ceux qui sont appelés selon son dessein."], ["ROM 6:23", "Romains 6:23", "Car le salaire du péché, c’est la mort; mais le don gratuit de Dieu, c’est la vie éternelle en Jésus-Christ notre Seigneur."], ["JHN 13:34", "Jean 13:34", "Je vous donne un commandement nouveau: Aimez-vous les uns les autres; comme je vous ai aimés, vous aussi, aimez-vous les uns les autres."], ["PSA 27:1", "Psaume 27:1", "L’Éternel est ma lumière et mon salut:\nDe qui aurais-je crainte?\nL’Éternel est le soutien de ma vie:\nDe qui aurais-je peur?"], ["MAT 19:14", "Matthieu 19:14", "Et Jésus dit: Laissez les petits enfants, et ne les empêchez pas de venir à moi; car le royaume des cieux est pour ceux qui leur ressemblent."], ["JHN 3:16", "Jean 3:16", "Car Dieu a tant aimé le monde qu’il a donné son Fils unique, afin que quiconque croit en lui ne périsse point, mais qu’il ait la vie éternelle."], ["JHN 8:12", "Jean 8:12", "Jésus leur parla de nouveau, et dit: Je suis la lumière du monde; celui qui me suit ne marchera pas dans les ténèbres, mais il aura la lumière de la vie."], ["JER 29:11", "Jérémie 29:11", "Car je connais les projets que j’ai formés sur vous, dit l’Éternel, projets de paix et non de malheur, afin de vous donner un avenir et de l’espérance."], ["JHN 14:27", "Jean 14:27", "Je vous laisse la paix, je vous donne ma paix. Je ne vous donne pas comme le monde donne. Que votre cœur ne se trouble point, et ne s’alarme point."], ["ISA 41:10", "Ésaïe 41:10", "Ne crains rien, car je suis avec toi;\nNe promène pas des regards inquiets, car je suis ton Dieu;\nJe te fortifie, je viens à ton secours,\nJe te soutiens de ma droite triomphante."], ["JOS 1:9", "Josué 1:9", "Ne t’ai-je pas donné cet ordre: Fortifie-toi et prends courage? Ne t’effraie point et ne t’épouvante point, car l’Éternel, ton Dieu, est avec toi dans tout ce que tu entreprendras."], ["JHN 14:15", "Jean 14:15", "Si vous m’aimez, gardez mes commandements."], ["JHN 10:30", "Jean 10:30", "Moi et le Père nous sommes un."], ["1CO 16:14", "1 Corinthiens 16:14", "Que tout ce que vous faites se fasse avec charité!"], ["EXO 14:14", "Exode 14:14", "L’Éternel combattra pour vous; et vous, gardez le silence."], ["PRO 16:3", "Proverbes 16:3", "Recommande à l’Éternel tes œuvres,\nEt tes projets réussiront."], ["PRO 3:6", "Proverbes 3:6", "Reconnais-le dans toutes tes voies,\nEt il aplanira tes sentiers."], ["MAT 5:8", "Matthieu 5:8", "Heureux ceux qui ont le cœur pur, car ils verront Dieu!"], ["PSA 103:2", "Psaume 103:2", "Mon âme, bénis l’Éternel,\nEt n’oublie aucun de ses bienfaits!"], ["LUK 18:27", "Luc 18:27", "Jésus répondit: Ce qui est impossible aux hommes est possible à Dieu."], ["MAT 24:35", "Matthieu 24:35", "Le ciel et la terre passeront, mais mes paroles ne passeront point."], ["MAT 5:9", "Matthieu 5:9", "Heureux ceux qui procurent la paix, car ils seront appelés fils de Dieu!"], ["PSA 107:1", "Psaume 107:1", "Louez l’Éternel, car il est bon,\nCar sa miséricorde dure à toujours!"], ["PSA 118:1", "Psaume 118:1", "Louez l’Éternel, car il est bon,\nCar sa miséricorde dure à toujours!"], ["PSA 147:3", "Psaume 147:3", "Il guérit ceux qui ont le cœur brisé,\nEt il panse leurs blessures."], ["PRO 15:1", "Proverbes 15:1", "Une réponse douce calme la fureur,\nMais une parole dure excite la colère."], ["PSA 91:11", "Psaume 91:11", "Car il ordonnera à ses anges\nDe te garder dans toutes tes voies;"], ["PSA 9:2", "Psaume 9:2", "Je louerai l’Éternel de tout mon cœur,\nJe raconterai toutes tes merveilles."], ["ROM 12:12", "Romains 12:12", "Réjouissez-vous en espérance. Soyez patients dans l’affliction. Persévérez dans la prière."], ["PSA 100:1", "Psaume 100:1", "Poussez vers l’Éternel des cris de joie,\nVous tous, habitants de la terre!"], ["PSA 37:5", "Psaume 37:5", "Recommande ton sort à l’Éternel,\nMets en lui ta confiance, et il agira."], ["JHN 14:1", "Jean 14:1", "Que votre cœur ne se trouble point. Croyez en Dieu, et croyez en moi."], ["PSA 95:6", "Psaume 95:6", "Venez, prosternons-nous et humilions-nous,\nFléchissons le genou devant l’Éternel, notre créateur!"], ["EPH 6:2", "Éphésiens 6:2", "Honore ton père et ta mère (c’est le premier commandement avec une promesse),"], ["ISA 40:8", "Ésaïe 40:8", "L’herbe sèche, la fleur tombe;\nMais la parole de notre Dieu subsiste éternellement."], ["PSA 119:11", "Psaume 119:11", "Je serre ta parole dans mon cœur,\nAfin de ne pas pécher contre toi."], ["PSA 34:2", "Psaume 34:2", "Je bénirai l’Éternel en tout temps;\nSa louange sera toujours dans ma bouche."], ["REV 22:20", "Apocalypse 22:20", "Celui qui atteste ces choses dit: Oui, je viens bientôt. Amen! Viens, Seigneur Jésus!"], ["COL 3:20", "Colossiens 3:20", "Enfants, obéissez en toutes choses à vos parents, car cela est agréable dans le Seigneur."], ["ECC 3:1", "Ecclésiaste 3:1", "Il y a un temps pour tout, un temps pour toute chose sous les cieux:"], ["PRO 17:17", "Proverbes 17:17", "L’ami aime en tout temps,\nEt dans le malheur il se montre un frère."], ["ROM 12:21", "Romains 12:21", "Ne te laisse pas vaincre par le mal, mais surmonte le mal par le bien."], ["PSA 145:9", "Psaume 145:9", "L’Éternel est bon envers tous,\nEt ses compassions s’étendent sur toutes ses œuvres."], ["PSA 51:12", "Psaume 51:12", "O Dieu! Crée en moi un cœur pur,\nRenouvelle en moi un esprit bien disposé."], ["PSA 62:2", "Psaume 62:2", "Oui, c’est en Dieu que mon âme se confie;\nDe lui vient mon salut."], ["MAT 22:39", "Matthieu 22:39", "Et voici le second, qui lui est semblable: Tu aimeras ton prochain comme toi-même."], ["JHN 15:12", "Jean 15:12", "C’est ici mon commandement: Aimez-vous les uns les autres, comme je vous ai aimés."], ["LUK 6:31", "Luc 6:31", "Ce que vous voulez que les hommes fassent pour vous, faites-le de même pour eux."], ["PSA 103:1", "Psaume 103:1", "Mon âme, bénis l’Éternel!\nQue tout ce qui est en moi bénisse son saint nom!"], ["PSA 113:3", "Psaume 113:3", "Du lever du soleil jusqu’à son couchant,\nQue le nom de l’Éternel soit célébré!"], ["PSA 133:1", "Psaume 133:1", "Voici, oh! Qu’il est agréable, qu’il est doux\nPour des frères de demeurer ensemble!"], ["PSA 19:2", "Psaume 19:2", "Les cieux racontent la gloire de Dieu,\nEt l’étendue manifeste l’œuvre de ses mains."], ["PSA 90:12", "Psaume 90:12", "Enseigne-nous à bien compter nos jours,\nAfin que nous appliquions notre cœur à la sagesse."], ["MAT 18:20", "Matthieu 18:20", "Car là où deux ou trois sont assemblés en mon nom, je suis au milieu d’eux."], ["PSA 34:9", "Psaume 34:9", "Sentez et voyez combien l’Éternel est bon!\nHeureux l’homme qui cherche en lui son refuge!"], ["1JN 3:18", "1 Jean 3:18", "Petits enfants, n’aimons pas en paroles et avec la langue, mais en actions et avec vérité."], ["PSA 55:23", "Psaume 55:23", "Remets ton sort à l’Éternel, et il te soutiendra,\nIl ne laissera jamais chanceler le juste."], ["1JN 5:3", "1 Jean 5:3", "Car l’amour de Dieu consiste à garder ses commandements. Et ses commandements ne sont pas pénibles,"], ["PSA 46:11", "Psaume 46:11", "Arrêtez, et sachez que je suis Dieu:\nJe domine sur les nations, je domine sur la terre."], ["MAT 6:9", "Matthieu 6:9", "Voici donc comment vous devez prier: Notre Père qui es aux cieux! Que ton nom soit sanctifié;"], ["EPH 4:32", "Éphésiens 4:32", "Soyez bons les uns envers les autres, compatissants, vous pardonnant réciproquement, comme Dieu vous a pardonné en Christ."], ["PRO 30:5", "Proverbes 30:5", "Toute parole de Dieu est éprouvée.\nIl est un bouclier pour ceux qui cherchent en lui un refuge."], ["PSA 86:5", "Psaume 86:5", "Car tu es bon, Seigneur, tu pardonnes,\nTu es plein d’amour pour tous ceux qui t’invoquent."], ["MRK 16:15", "Marc 16:15", "Puis il leur dit: Allez par tout le monde, et prêchez la bonne nouvelle à toute la création."], ["HAB 3:18", "Habacuc 3:18", "Toutefois, je veux me réjouir en l’Éternel,\nJe veux me réjouir dans le Dieu de mon salut."], ["JHN 4:24", "Jean 4:24", "Dieu est Esprit, et il faut que ceux qui l’adorent l’adorent en esprit et en vérité."], ["1TH 5:18", "1 Thessaloniciens 5:18", "Rendez grâces en toutes choses, car c’est à votre égard la volonté de Dieu en Jésus-Christ."], ["DEU 6:5", "Deutéronome 6:5", "Tu aimeras l’Éternel, ton Dieu, de tout ton cœur, de toute ton âme et de toute ta force."], ["COL 3:23", "Colossiens 3:23", "Tout ce que vous faites, faites-le de bon cœur, comme pour le Seigneur et non pour des hommes,"], ["ROM 8:31", "Romains 8:31", "Que dirons-nous donc à l’égard de ces choses? Si Dieu est pour nous, qui sera contre nous?"], ["PRO 18:10", "Proverbes 18:10", "Le nom de l’Éternel est une tour forte;\nLe juste s’y réfugie, et se trouve en sûreté."], ["2TI 3:16", "2 Timothée 3:16", "Toute Écriture est inspirée de Dieu, et utile pour enseigner, pour convaincre, pour corriger, pour instruire dans la justice,"], ["LUK 2:14", "Luc 2:14", "Gloire à Dieu dans les lieux très hauts,\nEt paix sur la terre parmi les hommes qu’il agrée!"], ["JER 33:3", "Jérémie 33:3", "Invoque-moi, et je te répondrai;\nJe t’annoncerai de grandes choses, des choses cachées,\nQue tu ne connais pas."], ["GAL 6:9", "Galates 6:9", "Ne nous lassons pas de faire le bien; car nous moissonnerons au temps convenable, si nous ne nous relâchons pas."], ["MAL 3:6", "Malachie 3:6", "Car je suis l’Éternel, je ne change pas;\nEt vous, enfants de Jacob, vous n’avez pas été consumés."], ["1PE 1:25", "1 Pierre 1:25", "mais la parole du Seigneur demeure éternellement. Et cette parole est celle qui vous a été annoncée par l’Évangile."], ["GEN 9:13", "Genèse 9:13", "j’ai placé mon arc dans la nue, et il servira de signe d’alliance entre moi et la terre."], ["PSA 8:2", "Psaume 8:2", "Éternel, notre Seigneur!\nQue ton nom est magnifique sur toute la terre!\nTa majesté s’élève au-dessus des cieux."], ["JHN 11:25", "Jean 11:25", "Jésus lui dit: Je suis la résurrection et la vie. Celui qui croit en moi vivra, quand même il serait mort;"], ["ROM 5:8", "Romains 5:8", "Mais Dieu prouve son amour envers nous, en ce que, lorsque nous étions encore des pécheurs, Christ est mort pour nous."], ["HEB 11:1", "Hébreux 11:1", "Or la foi est une ferme assurance des choses qu’on espère, une démonstration de celles qu’on ne voit pas."], ["NAM 1:7", "Nahum 1:7", "L’Éternel est bon,\nIl est un refuge au jour de la détresse;\nIl connaît ceux qui se confient en lui."], ["PSA 32:8", "Psaume 32:8", "Je t’instruirai et te montrerai la voie que tu dois suivre;\nJe te conseillerai, j’aurai le regard sur toi."], ["ISA 26:3", "Ésaïe 26:3", "A celui qui est ferme dans ses sentiments\nTu assures la paix, la paix,\nParce qu’il se confie en toi."], ["PSA 139:14", "Psaume 139:14", "Je te loue de ce que je suis une créature si merveilleuse.\nTes œuvres sont admirables,\nEt mon âme le reconnaît bien."], ["PSA 4:9", "Psaume 4:9", "Je me couche et je m’endors en paix,\nCar toi seul, ô Éternel! tu me donnes la sécurité dans ma demeure."], ["2CO 5:17", "2 Corinthiens 5:17", "Si quelqu’un est en Christ, il est une nouvelle créature. Les choses anciennes sont passées; voici, toutes choses sont devenues nouvelles."], ["JAS 1:22", "Jacques 1:22", "Mettez en pratique la parole, et ne vous bornez pas à l’écouter, en vous trompant vous-mêmes par de faux raisonnements."], ["PSA 30:6", "Psaume 30:6", "Car sa colère dure un instant,\nMais sa grâce toute la vie;\nLe soir arrivent les pleurs,\nEt le matin l’allégresse."], ["1TI 4:12", "1 Timothée 4:12", "Que personne ne méprise ta jeunesse; mais sois un modèle pour les fidèles, en parole, en conduite, en charité, en foi, en pureté."], ["2CO 9:7", "2 Corinthiens 9:7", "Que chacun donne comme il l’a résolu en son cœur, sans tristesse ni contrainte; car Dieu aime celui qui donne avec joie."], ["MRK 12:31", "Marc 12:31", "Voici le second: Tu aimeras ton prochain comme toi-même. Il n’y a pas d’autre commandement plus grand que ceux-là."], ["MAT 4:4", "Matthieu 4:4", "Jésus répondit: Il est écrit:\nL’homme ne vivra pas de pain seulement, mais de toute parole qui sort de la bouche de Dieu."], ["1JN 4:7", "1 Jean 4:7", "Bien-aimés, aimons nous les uns les autres; car l’amour est de Dieu, et quiconque aime est né de Dieu et connaît Dieu."], ["PSA 16:11", "Psaume 16:11", "Tu me feras connaître le sentier de la vie;\nIl y a d’abondantes joies devant ta face,\nDes délices éternelles à ta droite."], ["MAT 7:12", "Matthieu 7:12", "Tout ce que vous voulez que les hommes fassent pour vous, faites-le de même pour eux, car c’est la loi et les prophètes."], ["GAL 5:22", "Galates 5:22", "Mais le fruit de l’Esprit, c’est l’amour, la joie, la paix, la patience, la bonté, la bénignité, la fidélité, la douceur, la tempérance;"], ["MAT 5:16", "Matthieu 5:16", "Que votre lumière luise ainsi devant les hommes, afin qu’ils voient vos bonnes œuvres, et qu’ils glorifient votre Père qui est dans les cieux."], ["PHP 4:6", "Philippiens 4:6", "Ne vous inquiétez de rien; mais en toute chose faites connaître vos besoins à Dieu par des prières et des supplications, avec des actions de grâces."], ["JHN 3:3", "Jean 3:3", "Jésus lui répondit: En vérité, en vérité, je te le dis, si un homme ne naît de nouveau, il ne peut voir le royaume de Dieu."], ["ROM 10:9", "Romains 10:9", "Si tu confesses de ta bouche le Seigneur Jésus, et si tu crois dans ton cœur que Dieu l’a ressuscité des morts, tu seras sauvé."], ["MAT 28:20", "Matthieu 28:20", "et enseignez-leur à observer tout ce que je vous ai prescrit. Et voici, je suis avec vous tous les jours, jusqu’à la fin du monde."], ["ROM 1:16", "Romains 1:16", "Car je n’ai point honte de l’Évangile: c’est une puissance de Dieu pour le salut de quiconque croit, du Juif premièrement, puis du Grec,"], ["JHN 6:35", "Jean 6:35", "Jésus leur dit: Je suis le pain de vie. Celui qui vient à moi n’aura jamais faim, et celui qui croit en moi n’aura jamais soif."], ["LAM 3:22-23", "Lamentations 3:22-23", "Les bontés de l’Éternel ne sont pas épuisées,\nSes compassions ne sont pas à leur terme;\nElles se renouvellent chaque matin.\nOh! Que ta fidélité est grande!"], ["1CO 13:4", "1 Corinthiens 13:4", "La charité est patiente, elle est pleine de bonté; la charité n’est point envieuse; la charité ne se vante point, elle ne s’enfle point d’orgueil,"], ["PSA 127:1", "Psaume 127:1", "Si l’Éternel ne bâtit la maison,\nCeux qui la bâtissent travaillent en vain;\nSi l’Éternel ne garde la ville,\nCelui qui la garde veille en vain."], ["EPH 2:8", "Éphésiens 2:8", "Car c’est par la grâce que vous êtes sauvés, par le moyen de la foi. Et cela ne vient pas de vous, c’est le don de Dieu."], ["JHN 16:33", "Jean 16:33", "Je vous ai dit ces choses, afin que vous ayez la paix en moi. Vous aurez des tribulations dans le monde; mais prenez courage, j’ai vaincu le monde."], ["PSA 117:1-2", "Psaume 117:1-2", "Louez l’Éternel, vous toutes les nations,\nCélébrez-le, vous tous les peuples!\nCar sa bonté pour nous est grande,\nEt sa fidélité dure à toujours.\nLouez l’Éternel!"], ["PSA 23:4", "Psaume 23:4", "Quand je marche dans la vallée de l’ombre de la mort,\nJe ne crains aucun mal, car tu es avec moi:\nTa houlette et ton bâton me rassurent."], ["JHN 15:5", "Jean 15:5", "Je suis le cep, vous êtes les sarments. Celui qui demeure en moi et en qui je demeure porte beaucoup de fruit, car sans moi vous ne pouvez rien faire."], ["ROM 15:13", "Romains 15:13", "Que le Dieu de l’espérance vous remplisse de toute joie et de toute paix dans la foi, pour que vous abondiez en espérance, par la puissance du Saint-Esprit!"], ["PSA 23:6", "Psaume 23:6", "Oui, le bonheur et la grâce m’accompagneront\nTous les jours de ma vie,\nEt j’habiterai dans la maison de l’Éternel\nJusqu’à la fin de mes jours."], ["ISA 9:5", "Ésaïe 9:5", "Car un enfant nous est né, un fils nous est donné,\nEt la domination reposera sur son épaule;\nOn l’appellera Admirable, Conseiller, Dieu puissant,\nPère éternel, Prince de la paix."], ["GEN 1:31", "Genèse 1:31", "Dieu vit tout ce qu’il avait fait et voici, cela était très bon. Ainsi, il y eut un soir, et il y eut un matin: ce fut le sixième jour."], ["REV 21:4", "Apocalypse 21:4", "Il essuiera toute larme de leurs yeux, et la mort ne sera plus, et il n’y aura plus ni deuil, ni cri, ni douleur, car les premières choses ont disparu."], ["ISA 40:31", "Ésaïe 40:31", "Mais ceux qui se confient en l’Éternel renouvellent leur force.\nIls prennent le vol comme les aigles;\nIls courent, et ne se lassent point,\nIls marchent, et ne se fatiguent point."], ["REV 3:20", "Apocalypse 3:20", "Voici, je me tiens à la porte, et je frappe. Si quelqu’un entend ma voix et ouvre la porte, j’entrerai chez lui, je souperai avec lui, et lui avec moi."], ["MRK 10:14", "Marc 10:14", "Jésus, voyant cela, fut indigné, et leur dit: Laissez venir à moi les petits enfants, et ne les en empêchez pas; car le royaume de Dieu est pour ceux qui leur ressemblent."], ["MAT 5:44", "Matthieu 5:44", "Mais moi, je vous dis: Aimez vos ennemis, bénissez ceux qui vous maudissent, faites du bien à ceux qui vous haïssent, et priez pour ceux qui vous maltraitent et qui vous persécutent,"], ["ACT 1:8", "Actes 1:8", "Mais vous recevrez une puissance, le Saint-Esprit survenant sur vous, et vous serez mes témoins à Jérusalem, dans toute la Judée, dans la Samarie, et jusqu’aux extrémités de la terre."], ["HEB 13:5", "Hébreux 13:5", "Ne vous livrez pas à l’amour de l’argent; contentez-vous de ce que vous avez; car Dieu lui-même a dit:\nJe ne te délaisserai point, et je ne t’abandonnerai point."], ["ISA 43:1", "Ésaïe 43:1", "Ainsi parle maintenant l’Éternel, qui t’a créé, ô Jacob!\nCelui qui t’a formé, ô Israël!\nNe crains rien, car je te rachète,\nJe t’appelle par ton nom: tu es à moi!"], ["GEN 28:15", "Genèse 28:15", "Voici, je suis avec toi, je te garderai partout où tu iras, et je te ramènerai dans ce pays; car je ne t’abandonnerai point, que je n’aie exécuté ce que je te dis."], ["ISA 12:2", "Ésaïe 12:2", "Voici, Dieu est ma délivrance,\nJe serai plein de confiance, et je ne craindrai rien;\nCar l’Éternel, l’Éternel est ma force et le sujet de mes louanges;\nC’est lui qui m’a sauvé."], ["DEU 31:6", "Deutéronome 31:6", "Fortifiez-vous et ayez du courage! Ne craignez point et ne soyez point effrayés devant eux; car l’Éternel, ton Dieu, marchera lui-même avec toi, il ne te délaissera point, il ne t’abandonnera point."], ["ZEP 3:17", "Sophonie 3:17", "L’Éternel, ton Dieu, est au milieu de toi, comme un héros qui sauve;\nIl fera de toi sa plus grande joie;\nIl gardera le silence dans son amour;\nIl aura pour toi des transports d’allégresse."], ["HEB 4:12", "Hébreux 4:12", "Car la parole de Dieu est vivante et efficace, plus tranchante qu’une épée quelconque à deux tranchants, pénétrante jusqu’à partager âme et esprit, jointures et mœlles; elle juge les sentiments et les pensées du cœur."], ["MIC 6:8", "Michée 6:8", "On t’a fait connaître, ô homme, ce qui est bien;\nEt ce que l’Éternel demande de toi,\nC’est que tu pratiques la justice,\nQue tu aimes la miséricorde,\nEt que tu marches humblement avec ton Dieu."], ["ZEC 4:6", "Zacharie 4:6", "Alors il reprit et me dit: C’est ici la parole que l’Éternel adresse à Zorobabel: Ce n’est ni par la puissance ni par la force, mais c’est par mon esprit, dit l’Éternel des armées."], ["NUM 6:24-26", "Nombres 6:24-26", "Que l’Éternel te bénisse, et qu’il te garde! Que l’Éternel fasse luire sa face sur toi, et qu’il t’accorde sa grâce! Que l’Éternel tourne sa face vers toi, et qu’il te donne la paix!"], ["NEH 8:10", "Néhémie 8:10", "Ils leur dirent: Allez, mangez des viandes grasses et buvez des liqueurs douces, et envoyez des portions à ceux qui n’ont rien de préparé, car ce jour est consacré à notre Seigneur; ne vous affligez pas, car la joie de l’Éternel sera votre force."], ["JOS 24:15", "Josué 24:15", "Et si vous ne trouvez pas bon de servir l’Éternel, choisissez aujourd’hui qui vous voulez servir, ou les dieux que servaient vos pères au-delà du fleuve, ou les dieux des Amoréens dans le pays desquels vous habitez. Moi et ma maison, nous servirons l’Éternel."], ["1SA 16:7", "1 Samuel 16:7", "Et l’Éternel dit à Samuel: Ne prends point garde à son apparence et à la hauteur de sa taille, car je l’ai rejeté. L’Éternel ne considère pas ce que l’homme considère; l’homme regarde à ce qui frappe les yeux, mais l’Éternel regarde au cœur."]];
+{
+const LV=[
+ {n:'Remplir les blancs',c:'var(--l1)'},
+ {n:'Reconstruire',c:'var(--l2)'},
+ {n:'Première lettre',c:'var(--l3)'},
+ {n:'Écrire le verset',c:'var(--l4)'}
+];
+const ICON=[
+ '<svg viewBox="0 0 40 40"><path fill="#ffd1ec" d="M20 2c1.6 10 4 14.4 16 18-12 3.6-14.4 8-16 18-1.6-10-4-14.4-16-18C16 16.4 18.4 12 20 2z"/></svg>',
+ '<svg viewBox="0 0 40 40"><path fill="#bfe6ff" d="m20 2 5.2 9 10.4.2-5.2 8.8 5.2 8.8-10.4.2L20 38l-5.2-9-10.4-.2 5.2-8.8-5.2-8.8 10.4-.2z"/></svg>',
+ '<svg viewBox="0 0 40 40"><path fill="#e2ff9e" d="m20 2 4 7.5 8.3-2-2 8.3L38 20l-7.7 4.2 2 8.3-8.3-2L20 38l-4-7.5-8.3 2 2-8.3L2 20l7.7-4.2-2-8.3 8.3 2z"/></svg>',
+ '<svg viewBox="0 0 40 40"><path fill="#ffe08a" d="M4 14l8 7 8-13 8 13 8-7-3 20H7z"/><circle cx="4" cy="11" r="3" fill="#ffe08a"/><circle cx="20" cy="5" r="3" fill="#ffe08a"/><circle cx="36" cy="11" r="3" fill="#ffe08a"/></svg>'
+];
+/* days before the next review, by mastery box (1 = new) */
+const GAP=[0,1,2,4,7,14,30];
+const BOXNAME=['','Nouveau','En cours','Bien','Très bien','Super','Par cœur'];
+const BOXCOL=['','#c2187a','#c2187a','#0b6fc4','#0b6fc4','#3f7d06','#b86e00'];
+const MAXREVIEW=6;
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>s.toLowerCase().replace(/œ/g,'oe').replace(/æ/g,'ae').normalize('NFD').replace(/\p{M}/gu,'');
+const pad2=n=>String(n).padStart(2,'0');
+const dstr=d=>d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());
+const today=()=>dstr(new Date());
+const addDays=(s,n)=>{const [y,m,d]=s.split('-').map(Number);return dstr(new Date(y,m-1,d+n))};
+
+/* ---------- state ---------- */
+const KEY='versets.v2';
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){S=null}
+if(!S||S.v!==2)S={v:2,cur:null,poolPos:0,learnt:{},stars:{},day:null,streak:{n:0,last:''}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const stars=(ref,l)=>(S.stars[ref]&&S.stars[ref][l])||0;
+
+/* ---------- bible + pool ---------- */
+let BIBLE=null,TAIL=null,loading=null;
+const POOL=FAMOUS.map(([ref,label,text])=>({ref,label,text}));
+function bookName(b,single){let n=b.n.replace(/^III /,'3 ').replace(/^II /,'2 ').replace(/^I /,'1 ');if(single&&n==='Psaumes')n='Psaume';if(n==='Cantique')n='Cantique des cantiques';return n}
+const TITLE=/(David|Psaume|Cantique|chantres|Asaph|Coré|Salomon|Moïse|montées|Héman|Éthan|Prière|Louange|Maskil|cantique)/;
+function verseFromBible(bi,c,v){
+  const b=BIBLE.b[bi];let t=b.c[c-1][v-1];
+  if(b.id==='PSA'&&v===1&&t.includes('\n')){const i=t.indexOf('\n');const f=t.slice(0,i);if(TITLE.test(f)&&f.length<140)t=t.slice(i+1)}
+  return {ref:b.id+' '+c+':'+v,label:bookName(b,true)+' '+c+':'+v,text:t};
+}
+function loadBible(){
+  if(BIBLE)return Promise.resolve(BIBLE);
+  if(loading)return loading;
+  loading=fetch('bible.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(j=>{BIBLE=j;buildTail();return j}).catch(e=>{loading=null;throw e});
+  return loading;
+}
+/* after the famous verses: the rest of the Bible, complete sentences only, shortest first, Psalms/Proverbs/Gospels before the rest */
+function buildTail(){
+  const known=new Set(POOL.map(p=>p.ref.replace(/-\d+$/,'')));
+  const grp=id=>['PSA','PRO','JHN','MAT','LUK','MRK'].includes(id)?0:BIBLE.b.findIndex(b=>b.id===id)>=39?1:2;
+  const out=[];
+  BIBLE.b.forEach((b,bi)=>b.c.forEach((ch,ci)=>ch.forEach((t,vi)=>{
+    const ref=b.id+' '+(ci+1)+':'+(vi+1);if(known.has(ref))return;
+    const n=(t.match(/[\p{L}]+/gu)||[]).length;
+    if(n<3||n>24||!/^[A-ZÀ-Ý]/.test(t)||!/[.!]$/.test(t))return;
+    out.push([grp(b.id),n,bi,ci+1,vi+1]);
+  })));
+  out.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+  TAIL=out;
+}
+function poolAt(i){
+  if(i<POOL.length)return Object.assign({pi:i},POOL[i]);
+  if(!TAIL)return undefined;
+  const t=TAIL[i-POOL.length];if(!t)return null;
+  return Object.assign({pi:i},verseFromBible(t[2],t[3],t[4]));
+}
+function nextNew(from){
+  for(let i=from;;i++){
+    const p=poolAt(i);
+    if(p===undefined){loadBible().then(()=>{if(!S.cur){S.cur=nextNew(S.poolPos);save();render()}}).catch(()=>{});return null}
+    if(p===null)return null;
+    if(!S.learnt[p.ref]){S.poolPos=i;return p}
+  }
+}
+
+/* ---------- daily routine ---------- */
+function ensureDay(){
+  const t=today();
+  if(S.day&&S.day.date===t)return;
+  if(!S.cur)S.cur=nextNew(S.poolPos);
+  const all=Object.keys(S.learnt).filter(r=>S.learnt[r].added!==t);
+  let due=all.filter(r=>S.learnt[r].due<=t).sort((a,b)=>S.learnt[a].box-S.learnt[b].box||(S.learnt[a].due<S.learnt[b].due?-1:1));
+  if(due.length<3){
+    const extra=all.filter(r=>!due.includes(r)).sort((a,b)=>S.learnt[a].last<S.learnt[b].last?-1:1);
+    due=due.concat(extra.slice(0,3-due.length));
+  }
+  due=due.slice(0,MAXREVIEW);
+  S.day={date:t,review:due,rIdx:0,rDone:due.length===0,newDone:false,rRes:[]};
+  save();
+}
+function markActive(){
+  const t=today();if(S.streak.last===t)return;
+  S.streak.n=S.streak.last===addDays(t,-1)?S.streak.n+1:1;S.streak.last=t;
+}
+
+/* ---------- sounds ---------- */
+let ac=null;
+function beep(f,d,type){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(.12,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+const good=()=>{beep(660,.12);setTimeout(()=>beep(880,.15),90)};
+const bad=()=>beep(180,.2,'triangle');
+
+/* ---------- navigation ---------- */
+let tab='today';
+function show(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));
+  const isTab=['today','mine','bible'].includes(id);
+  $('tabs').classList.toggle('on',isTab);
+  if(isTab){tab=id;document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('sel',b.dataset.t===id))}
+  window.scrollTo(0,0);
+}
+function goTab(t){tab=t;render();show(t)}
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)goTab(b.dataset.t)});
+function render(){ensureDay();renderToday();renderMine();renderBible()}
+
+const sun='<svg viewBox="0 0 24 24" fill="#ffb703"><circle cx="12" cy="12" r="5"/><g stroke="#ffb703" stroke-width="2.2" stroke-linecap="round"><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></g></svg>';
+const brief=t=>esc(t).replace(/\n/g,'<br>');
+function levelDots(ref){return '<div class="dots">'+LV.map((l,j)=>`<i class="${stars(ref,j)?'f':''}"></i>`).join('')+'</div>'}
+
+function renderToday(){
+  const d=S.day,n=Object.keys(S.learnt).length;
+  const st=S.streak.n&&(S.streak.last===today()||S.streak.last===addDays(today(),-1))?S.streak.n:0;
+  $('streak').innerHTML=st?`<span class="streak">${sun}${st} jour${st>1?'s':''} de suite</span>`:'';
+  $('hello').textContent=n?`${n} verset${n>1?'s':''} appris. Bravo !`:'Un nouveau verset chaque jour.';
+  let h='';
+  if(d.newDone&&!S.cur){h+=`<div class="big-card ok"><div class="lab">Verset du jour</div><div class="ref">Appris !</div><p class="txt">Reviens demain pour un nouveau verset.</p><button class="lnk" id="moreNew">Apprendre un autre verset maintenant</button></div>`}
+  else if(S.cur){
+    const c=S.cur,started=LV.some((l,j)=>stars(c.ref,j));
+    h+=`<div class="big-card new"><div style="display:flex;justify-content:space-between;align-items:center"><div class="lab">${d.newDone?'Encore un verset':'Verset du jour'}</div>${levelDots(c.ref)}</div><div class="ref">${esc(c.label)}</div><p class="txt">${brief(c.text)}</p><button class="go" id="goNew">${started?'Continuer':'Commencer'}</button>${c.pi!==undefined?'<button class="lnk" id="skip">Proposer un autre verset</button>':''}</div>`;
+  }else h+=`<div class="big-card new"><div class="lab">Verset du jour</div><p class="txt">Chargement…</p></div>`;
+  if(d.review.length){
+    if(d.rDone){
+      const ok=d.rRes.filter(Boolean).length;
+      h+=`<div class="big-card ok"><div class="lab">Révision du jour</div><div class="ref">Terminée !</div><p class="txt">${ok} sur ${d.review.length} sans trop d’erreurs.</p><button class="go" id="goRev">Réviser encore</button></div>`;
+    }else{
+      const left=d.review.length-d.rIdx;
+      h+=`<div class="big-card rev"><div class="lab">Révision du jour</div><div class="ref">${left} verset${left>1?'s':''} à réviser</div><p class="txt">${d.review.slice(d.rIdx).map(r=>esc(S.learnt[r].label)).join(' · ')}</p><button class="go" id="goRev">${d.rIdx?'Continuer':'C’est parti'}</button></div>`;
+    }
+  }else if(!n){h+=`<p class="note">Quand un verset est appris (les 4 niveaux), il revient ensuite en révision : demain, puis dans 2 jours, 4 jours, une semaine… Un verset difficile revient plus souvent.</p>`}
+  $('todayBody').innerHTML=h+'<div style="height:20px"></div>';
+}
+$('todayBody').addEventListener('click',e=>{
+  const id=e.target.closest('button')?.id;
+  if(id==='goNew')openVerse(S.cur,'cur');
+  if(id==='skip'){S.cur=nextNew((S.cur.pi||0)+1);save();renderToday()}
+  if(id==='moreNew'){S.cur=nextNew(S.poolPos);save();renderToday()}
+  if(id==='goRev'){if(S.day.rDone){S.day.rDone=false;S.day.rIdx=0;S.day.rRes=[];}startReview()}
+});
+
+function renderMine(){
+  const refs=Object.keys(S.learnt).sort((a,b)=>S.learnt[b].added<S.learnt[a].added?-1:1);
+  $('mineSub').textContent=refs.length?`${refs.length} verset${refs.length>1?'s':''} appris`:'Rien encore : commence par le verset du jour !';
+  $('mineList').innerHTML=refs.map(r=>{const L=S.learnt[r];return `<button class="vc" data-r="${esc(r)}"><div class="t"><b>${esc(L.label)}</b><span>${esc(L.text.replace(/\n/g,' '))}</span></div><span class="lvl" style="background:${BOXCOL[L.box]}">${BOXNAME[L.box]}</span></button>`}).join('');
+}
+$('mineList').addEventListener('click',e=>{const b=e.target.closest('.vc');if(b){const L=S.learnt[b.dataset.r];openVerse({ref:b.dataset.r,label:L.label,text:L.text},'learnt')}});
+
+/* ---------- bible browser ---------- */
+let BV={b:null,c:null};
+function renderBible(){
+  const el=$('bibleBody');
+  if(!BIBLE){
+    el.innerHTML='<h3>Prochains versets du jour</h3><div class="list">'+upcoming()+'</div><p class="note" id="bload">Chargement de la Bible…</p>';
+    if(tab==='bible')loadBible().then(renderBible).catch(()=>{const n=$('bload');if(n)n.textContent='La Bible n’a pas pu être chargée. Vérifie la connexion puis réessaie.'});
+    return;
+  }
+  const B=BIBLE.b;let h='';
+  if(BV.b===null){
+    h+='<h3>Prochains versets du jour</h3><div class="list">'+upcoming()+'</div>';
+    h+='<h3>Ancien Testament</h3><div class="grid">'+B.slice(0,39).map((b,i)=>`<button class="gb" data-b="${i}">${esc(bookName(b))}</button>`).join('')+'</div>';
+    h+='<h3>Nouveau Testament</h3><div class="grid">'+B.slice(39).map((b,i)=>`<button class="gb" data-b="${i+39}">${esc(bookName(b))}</button>`).join('')+'</div>';
+  }else{
+    const b=B[BV.b];
+    h+=`<div class="crumbs"><button data-nav="root">← Livres</button>${BV.c?`<button data-nav="book">${esc(bookName(b))}</button>`:''}</div>`;
+    if(!BV.c){h+=`<h3>${esc(bookName(b))}</h3><div class="grid n">`+b.c.map((c,i)=>`<button class="gb" data-c="${i+1}">${i+1}</button>`).join('')+'</div>'}
+    else{h+=`<h3>${esc(bookName(b,true))} ${BV.c}</h3>`+b.c[BV.c-1].map((t,i)=>`<button class="vrow" data-v="${i+1}"><sup>${i+1}</sup><span>${brief(t)}</span></button>`).join('')}
+  }
+  el.innerHTML=h+'<p class="note">Texte : Louis Segond 1910, domaine public.</p>';
+}
+function upcoming(){
+  const out=[];
+  for(let i=S.poolPos;out.length<5;i++){const p=poolAt(i);if(!p)break;if(S.learnt[p.ref]||(S.cur&&S.cur.ref===p.ref))continue;out.push(p)}
+  return out.map(p=>`<button class="vc" data-pi="${p.pi}"><div class="t"><b>${esc(p.label)}</b><span>${esc(p.text.replace(/\n/g,' '))}</span></div></button>`).join('');
+}
+$('bibleBody').addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;const d=t.dataset;
+  if(d.pi!==undefined){openVerse(poolAt(+d.pi),'preview');return}
+  if(d.nav==='root'){BV={b:null,c:null}}
+  else if(d.nav==='book'){BV.c=null}
+  else if(d.b!==undefined){BV={b:+d.b,c:null}}
+  else if(d.c!==undefined){BV.c=+d.c}
+  else if(d.v!==undefined){const v=verseFromBible(BV.b,BV.c,+d.v);openVerse(S.learnt[v.ref]?Object.assign(v,{text:S.learnt[v.ref].text}):v,S.learnt[v.ref]?'learnt':'preview');return}
+  renderBible();window.scrollTo(0,0);
+});
+
+/* ---------- verse screen ---------- */
+let VS=null; // {v, ctx}
+function openVerse(v,ctx){
+  VS={v,ctx};
+  $('vref').textContent=v.label;
+  $('vtext').innerHTML=brief(v.text);
+  $('pickBtn').hidden=ctx!=='preview';
+  const nxt=LV.findIndex((l,j)=>!stars(v.ref,j));
+  $('levels').innerHTML=LV.map((l,j)=>{const s=stars(v.ref,j);const isNext=j===(nxt<0?3:nxt);return `<button class="lv c${j+1}${isNext?' next':''}" data-l="${j}"><div class="row">${ICON[j]}<div><b>Niveau ${j+1}</b><small>${l.n}</small></div><span class="st">${s?'★'.repeat(s)+'☆'.repeat(3-s):''}</span></div><span class="go">${s?'Rejouer':'Jouer'}</span></button>`}).join('');
+  show('verseScr');
+}
+$('levels').addEventListener('click',e=>{const b=e.target.closest('.lv');if(b)start(VS.v,+b.dataset.l,{type:'learn'})});
+$('pickBtn').addEventListener('click',()=>{const v=VS.v;S.cur={ref:v.ref,label:v.label,text:v.text,pi:v.pi};save();VS.ctx='cur';goTab('today')});
+$('back1').addEventListener('click',()=>goTab(tab));
+$('say').addEventListener('click',()=>{
+  try{const v=VS.v;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(v.text.replace(/\n/g,' ')+' . '+v.label.replace(':',', verset '));u.lang='fr-FR';u.rate=.85;speechSynthesis.speak(u)}catch(e){}
+});
+
+/* ---------- game engine ---------- */
+function tok(text){
+  const out=[];const re=/[\p{L}\p{M}]+/gu;let last=0,m;
+  while((m=re.exec(text))){
+    if(m.index>last)out.push({s:text.slice(last,m.index)});
+    const w=m[0];out.push({w,k:norm(w),u:[...w].map(ch=>({ch,k:norm(ch)}))});
+    last=m.index+w.length;
+  }
+  if(last<text.length)out.push({s:text.slice(last)});
+  return out;
+}
+const sepHtml=s=>esc(s).replace(/\n/g,'<br>');
+let G=null;
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function start(v,l,mode){
+  const T=tok(v.text);
+  const words=T.map((t,i)=>t.w?i:-1).filter(i=>i>=0);
+  let blanks;
+  if(l===0){
+    const cand=words.filter(i=>T[i].w.length>=3);
+    const n=Math.max(2,Math.round(cand.length*.4));
+    blanks=new Set(shuffle(cand.slice()).slice(0,Math.min(n,cand.length)));
+  }else blanks=new Set(words);
+  const order=words.filter(i=>blanks.has(i));
+  G={l,v,T,order,mode,pos:0,typed:'',miss:0,wrongHere:0,bank:shuffle(order.slice()),filled:new Set(),just:-1};
+  document.documentElement.style.setProperty('--hl',LV[l].c);
+  if(mode.type==='review'){$('ptitle').textContent=`Révision ${S.day.rIdx+1} sur ${S.day.review.length}`;$('pref').textContent=v.label;}
+  else{$('ptitle').textContent='Niveau '+(l+1)+' · '+LV[l].n;$('pref').textContent=''}
+  $('pbar').style.background=LV[l].c;
+  renderPad();draw();show('play');
+}
+function chipLabel(i){const nx=G.T[i+1];return G.T[i].w+(nx&&nx.s&&/^[’']/.test(nx.s)?'’':'')}
+function draw(){
+  const {T,l,order,pos}=G;const curI=order[pos];
+  let h='';
+  T.forEach((t,i)=>{
+    if(t.s!==undefined){h+=sepHtml(t.s);return}
+    if(!G.order.includes(i)||G.filled.has(i)){h+=`<span class="w${i===G.just?' just':''}">${esc(t.w)}</span>`;return}
+    const isCur=i===curI;let inner='';
+    if(l<=1){inner='&nbsp;'.repeat(Math.max(2,Math.ceil(t.w.length*1.1)))}
+    else{
+      let k=0,shown='';const typedLen=isCur?G.typed.length:0;
+      t.u.forEach(u=>{if(k+u.k.length<=typedLen)shown+=u.ch;k+=u.k.length});
+      const left=[...t.w].slice([...shown].length);
+      inner=esc(shown)+(l===2?(shown?'':esc(left[0]||''))+'<span class="ghost">'+'·'.repeat(Math.max(0,left.length-(shown?0:1)))+'</span>':'<span class="ghost">'+(shown?'':'···')+'</span>');
+    }
+    h+=`<span class="slot${isCur?' cur':''}" ${isCur?'id="curslot"':''}>${inner}</span>`;
+  });
+  $('verse').innerHTML=h;
+  $('pbar').style.width=(100*pos/order.length)+'%';
+  const c=$('curslot');if(c)c.scrollIntoView({block:'nearest',behavior:'smooth'});
+  if(l<=1)$('bank').innerHTML=G.bank.map((i,j)=>`<button class="chip" data-j="${j}">${esc(chipLabel(i))}</button>`).join('');
+}
+function renderPad(){
+  const help='<div class="tools"><button class="help" id="help">Un indice</button></div>';
+  if(G.l<=1)$('pad').innerHTML='<div class="bank" id="bank"></div>'+help;
+  else $('pad').innerHTML='<div class="kb">'+['azertyuiop','qsdfghjklm','wxcvbn'].map(r=>'<div class="kr">'+[...r].map(c=>`<button class="k" data-c="${c}">${c}</button>`).join('')+'</div>').join('')+'</div>'+help;
+}
+$('pad').addEventListener('click',e=>{
+  if(e.target.closest('#help'))return hint();
+  const ch=e.target.closest('.chip'),k=e.target.closest('.k');
+  if(ch)pick(+ch.dataset.j,ch);
+  if(k)key(k.dataset.c,k);
+});
+function shakeEl(el){if(!el)return;el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake')}
+function glowEl(el){if(!el)return;el.classList.remove('glow');void el.offsetWidth;el.classList.add('glow')}
+function pick(j,el){
+  if(G.pos>=G.order.length)return;
+  if(G.T[G.bank[j]].k===G.T[G.order[G.pos]].k){G.bank.splice(j,1);fill()}
+  else{G.miss++;bad();shakeEl(el)}
+}
+function fill(){
+  const i=G.order[G.pos];G.filled.add(i);G.just=i;G.pos++;G.typed='';G.wrongHere=0;good();
+  draw();if(G.pos>=G.order.length)setTimeout(finish,500);
+}
+function key(c,el){
+  if(!G||G.l<2||G.pos>=G.order.length)return;
+  const want=G.T[G.order[G.pos]].k;
+  if(want[G.typed.length]===c){G.typed+=c;G.wrongHere=0;if(G.typed===want)fill();else{beep(520,.06);draw()}}
+  else{G.miss++;G.wrongHere++;bad();shakeEl(el||document.querySelector(`.k[data-c="${c}"]`));
+    if(G.wrongHere>=3)glowEl(document.querySelector(`.k[data-c="${want[G.typed.length]}"]`))}
+}
+function hint(){
+  if(!G||G.pos>=G.order.length)return;
+  G.miss++;const want=G.T[G.order[G.pos]].k;
+  if(G.l<=1){const j=G.bank.findIndex(i=>G.T[i].k===want);glowEl(document.querySelector(`.chip[data-j="${j}"]`))}
+  else{G.typed+=want[G.typed.length];G.wrongHere=0;if(G.typed===want)fill();else draw()}
+}
+document.addEventListener('keydown',e=>{
+  if(!$('play').classList.contains('on')||!G||G.l<2||e.ctrlKey||e.metaKey||e.altKey)return;
+  const c=norm(e.key);if(/^[a-z]$/.test(c)){e.preventDefault();key(c)}
+});
+$('back2').addEventListener('click',()=>{if(G.mode.type==='review')goTab('today');else openVerse(G.v,VS?VS.ctx:'cur')});
+
+/* ---------- review ---------- */
+function startReview(){
+  ensureDay();const d=S.day;
+  if(d.rIdx>=d.review.length){d.rDone=true;save();goTab('today');return}
+  const r=d.review[d.rIdx],L=S.learnt[r];
+  start({ref:r,label:L.label,text:L.text},L.box<=2?2:3,{type:'review'});
+}
+
+/* ---------- end of a game ---------- */
+let after=null;
+function finish(){
+  const n=G.order.length,m=G.miss,t=today();
+  const s=m===0?3:m<=Math.max(2,Math.round(n/6))?2:1;
+  const ref=G.v.ref;
+  S.stars[ref]=S.stars[ref]||{};S.stars[ref][G.l]=Math.max(stars(ref,G.l),s);
+  markActive();
+  let title=s===3?'Parfait !':s===2?'Très bien !':'Bravo !',msg=G.v.label+' · '+(m?m+(m>1?' erreurs':' erreur'):'sans erreur'),next='',again=true;
+  if(G.mode.type==='review'){
+    const L=S.learnt[ref];const okR=s>=2;
+    if(okR)L.box=Math.min(6,L.box+1);else{L.box=1;L.lapses=(L.lapses||0)+1}
+    L.due=addDays(t,GAP[L.box]);L.last=t;
+    S.day.rRes[S.day.rIdx]=okR;S.day.rIdx++;
+    const more=S.day.rIdx<S.day.review.length;
+    if(!more)S.day.rDone=true;
+    msg+=okR?' · On le revoit dans '+GAP[L.box]+(GAP[L.box]>1?' jours':' jour'):' · On le revoit demain';
+    next=more?'Verset suivant →':'Terminé';after=more?'review':'today';again=false;
+  }else{
+    const isCur=S.cur&&S.cur.ref===ref;
+    if(G.l===3&&!S.learnt[ref]){
+      S.learnt[ref]={label:G.v.label,text:G.v.text,added:t,box:1,due:addDays(t,1),last:t,lapses:0};
+      if(isCur){S.cur=null;S.day.newDone=true;S.poolPos=Math.max(S.poolPos,(G.v.pi??-1)+1)}
+      title='Verset appris !';msg=G.v.label+' · Il reviendra demain en révision.';
+      next='Retour à aujourd’hui';after='today';
+    }else if(G.l<3){next='Niveau '+(G.l+2)+' →';after='nextLevel'}
+    else{next='Retour à aujourd’hui';after='today'}
+  }
+  save();
+  $('dtitle').textContent=title;
+  $('dstars').textContent='★'.repeat(s)+'☆'.repeat(3-s);
+  $('dmsg').textContent=msg;
+  $('dnext').textContent=next;
+  $('dagain').hidden=!again;
+  $('dback').textContent=G.mode.type==='review'?'Arrêter pour aujourd’hui':'Retour au verset';
+  show('done');confetti();
+  [523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.18),i*120));
+}
+function confetti(){
+  const d=$('done');d.querySelectorAll('.cf').forEach(x=>x.remove());
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const cols=['#ff5fb8','#2fa8ff','#7ccf12','#ffb703','#2346b8'];
+  for(let i=0;i<40;i++){const c=document.createElement('i');c.className='cf';c.style.left=Math.random()*100+'%';c.style.background=cols[i%5];c.style.animationDelay=(Math.random()*.8)+'s';d.appendChild(c)}
+}
+$('dnext').addEventListener('click',()=>{
+  if(after==='review')startReview();
+  else if(after==='nextLevel')start(G.v,G.l+1,{type:'learn'});
+  else goTab('today');
+});
+$('dagain').addEventListener('click',()=>start(G.v,G.l,G.mode));
+$('dback').addEventListener('click',()=>{if(G.mode.type==='review')goTab('today');else openVerse(G.v,S.learnt[G.v.ref]?'learnt':(VS?VS.ctx:'cur'))});
+
+/* new day while the app stays open */
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.day&&S.day.date!==today()&&['today','mine','bible'].includes(tab))render()});
+
+render();show('today');
+if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+}
+</script>
+</body>
+</html>

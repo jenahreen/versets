@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mes versets</title>
+<meta name="claude:search" content="A daily game for children to learn Bible verses by heart in French (Louis Segond 1910). Each day it proposes one new short verse to learn in four levels (fill the blanks, rebuild, first-letter hints, write it alone) and a review challenge of verses already learnt, with harder ones coming back more often. Punctuation is always shown automatically. Includes the whole Bible to pick any verse.">
+<meta name="theme-color" content="#2346b8">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Versets">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1430);--ink:light-dark(#1b1f3b,#f3f4ff);--soft:light-dark(#5b6084,#aab0d8);
+--band:#2346b8;--line:light-dark(#e4e6f3,#2a3160);--card:light-dark(#f4f5fb,#1a2046);
+--l1:#ff5fb8;--l2:#2fa8ff;--l3:#7ccf12;--l4:#ffb703;--bad:#ff4d4d;--slot:light-dark(#dfe3f7,#2d356b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Fredoka,"Trebuchet MS",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+button:focus-visible{outline:3px solid var(--l2);outline-offset:2px}
+.screen{display:none;min-height:100dvh;flex-direction:column}
+.screen.on{display:flex}
+.tabbed{padding-bottom:calc(env(safe-area-inset-bottom) + 84px)}
+header{background:var(--band);color:#fff;padding:calc(env(safe-area-inset-top) + 18px) 0 22px}
+header h1{margin:0;font-size:40px;line-height:1.05;font-weight:700}
+header p{margin:6px 0 0;opacity:.92}
+.streak{display:inline-flex;align-items:center;gap:6px;margin-top:10px;background:rgba(255,255,255,.16);border-radius:999px;padding:4px 14px 4px 8px;font-weight:600}
+.streak svg{width:24px;height:24px}
+.top{display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top) + 10px) 12px 4px}
+.icon{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;flex:none}
+.icon:active{background:var(--card)}
+.icon svg{width:28px;height:28px}
+.wrap{max-width:640px;width:100%;margin:0 auto;padding:0 16px}
+h2{font-size:34px;line-height:1.05;margin:8px 0 10px;font-weight:700}
+h3{font-size:22px;margin:22px 0 10px;font-weight:600}
+.muted{color:var(--soft)}
+/* today cards */
+.big-card{border-radius:26px;padding:20px;margin-top:16px;color:#fff}
+.big-card .lab{font-size:15px;font-weight:600;opacity:.9}
+.big-card .ref{font-size:28px;font-weight:700;line-height:1.1;margin:4px 0 8px}
+.big-card .txt{font-size:19px;line-height:1.45;margin:0 0 14px}
+.big-card .go{display:block;width:100%;background:#fff;border-radius:999px;padding:13px;font-size:21px;font-weight:600;text-align:center}
+.big-card .lnk{display:block;margin:10px auto 0;color:#fff;opacity:.9;font-size:16px;text-decoration:underline;min-height:44px}
+.new{background:#c2187a}.new .go{color:#c2187a}
+.rev{background:#0b6fc4}.rev .go{color:#0b6fc4}
+.ok{background:#3f7d06}.ok .go{color:#3f7d06}
+.dots{display:flex;gap:6px;flex:none}
+.dots i{width:14px;height:14px;border-radius:50%;background:var(--slot)}
+.big-card .dots i{background:rgba(255,255,255,.3)}
+.big-card .dots i.f{background:#fff}
+/* lists */
+.list{display:grid;gap:10px;padding:6px 0 20px}
+.vc{display:flex;align-items:center;gap:14px;text-align:left;background:var(--card);border-radius:20px;padding:14px 16px;width:100%}
+.vc:active{transform:scale(.98)}
+.vc b{display:block;font-size:19px;font-weight:600}
+.vc span{display:block;color:var(--soft);font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vc .t{flex:1}
+.vc .lvl{display:inline-block;font-size:14px;font-weight:600;border-radius:999px;padding:3px 10px;flex:none;color:#fff;white-space:nowrap}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;padding-bottom:12px}
+.grid.n{grid-template-columns:repeat(auto-fill,minmax(56px,1fr))}
+.gb{background:var(--card);border-radius:14px;padding:12px 6px;font-weight:500;font-size:16px;min-height:52px;line-height:1.15}
+.gb:active{background:var(--slot)}
+.vrow{display:flex;gap:10px;text-align:left;padding:10px 6px;border-bottom:1px solid var(--line);width:100%;font-size:17px}
+.vrow sup{font-weight:700;color:var(--band);font-size:14px;min-width:24px}
+:root[data-theme=dark] .vrow sup{color:var(--l2)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .vrow sup{color:var(--l2)}}
+.crumbs{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:8px 0 12px}
+.crumbs button{background:var(--card);border-radius:999px;padding:6px 14px;font-weight:600;min-height:40px}
+/* tabbar */
+nav{position:fixed;left:0;right:0;bottom:0;display:none;background:var(--bg);border-top:2px solid var(--line);padding:6px 0 calc(env(safe-area-inset-bottom) + 6px);z-index:5}
+nav.on{display:flex}
+nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:14px;font-weight:600;color:var(--soft);min-height:56px}
+nav button svg{width:26px;height:26px}
+nav button.sel{color:var(--band)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) nav button.sel{color:var(--l2)}}
+:root[data-theme=dark] nav button.sel{color:var(--l2)}
+/* verse screen */
+.vtext{font-size:22px;line-height:1.45;margin:0 0 18px}
+.lv{display:block;width:100%;text-align:left;border-radius:24px;padding:18px 20px;margin-bottom:12px;color:#fff}
+.lv .row{display:flex;align-items:center;gap:14px}
+.lv svg{width:40px;height:40px;flex:none}
+.lv b{display:block;font-size:26px;line-height:1.1;font-weight:700}
+.lv small{font-size:17px;opacity:.95}
+.lv .st{margin-left:auto;font-size:22px;letter-spacing:2px;flex:none}
+.lv .go{display:block;margin-top:14px;border:3px solid #fff;border-radius:999px;text-align:center;padding:10px;font-weight:600;font-size:20px}
+.lv:not(.next) .go{display:none}
+.c1{background:#c2187a}.c2{background:#0b6fc4}.c3{background:#3f7d06}.c4{background:#b86e00}
+.pick[hidden]{display:none}.pick{display:block;width:100%;border-radius:999px;padding:14px;font-size:19px;font-weight:600;background:var(--band);color:#fff;margin:0 0 18px}
+/* play */
+#play .top b{font-size:17px;flex:1;text-align:center;line-height:1.2}
+.bar{height:10px;background:var(--slot);border-radius:9px;margin:0 16px 6px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;border-radius:9px;transition:width .25s}
+#stage{flex:1;overflow-y:auto;padding:10px 0 16px}
+#pref{font-size:22px;font-weight:700;margin:0 0 6px;color:var(--hl)}
+#verse{font-size:26px;line-height:1.9;margin:0}
+.w{display:inline-block;border-radius:8px}
+.slot{display:inline-block;min-width:1.6em;border-bottom:4px solid var(--soft);line-height:1.2;text-align:center;color:var(--soft);vertical-align:baseline}
+.slot.cur{border-color:var(--hl);background:color-mix(in srgb,var(--hl) 18%,transparent);color:var(--ink)}
+.slot .ghost{opacity:.35}
+.just{animation:pop .35s}
+@keyframes pop{50%{transform:scale(1.25)}}
+#pad{padding:12px 10px calc(env(safe-area-inset-bottom) + 12px);border-top:2px solid var(--line);background:var(--bg);position:sticky;bottom:0}
+.bank{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.chip{font-size:22px;font-weight:500;padding:10px 18px;min-height:54px;border-radius:16px;background:var(--card);border:3px solid var(--line)}
+.chip:active{transform:scale(.95)}
+.kb{display:grid;gap:7px;max-width:560px;margin:0 auto}
+.kr{display:flex;gap:5px;justify-content:center}
+.k{flex:1;max-width:52px;height:56px;border-radius:12px;background:var(--card);border:2px solid var(--line);font-size:24px;font-weight:600}
+.k:active{background:var(--slot)}
+.shake{animation:shake .35s;border-color:var(--bad)!important;color:var(--bad)}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.glow{animation:glow 1s 2}
+@keyframes glow{50%{border-color:var(--hl);background:color-mix(in srgb,var(--hl) 30%,transparent)}}
+.tools{display:flex;justify-content:center;margin-top:10px}
+.help{font-size:18px;font-weight:600;padding:8px 22px;border-radius:999px;border:2px solid var(--line);color:var(--soft);min-height:44px}
+/* done */
+#done{align-items:center;justify-content:center;text-align:center;padding:24px;position:relative;overflow:hidden}
+#done h2{font-size:44px}
+.big{font-size:64px;letter-spacing:6px;color:var(--l4);margin:6px 0 4px}
+#done p{font-size:20px;color:var(--soft);margin:0 0 26px}
+.btn{display:block;width:min(340px,100%);margin:0 auto 12px;border-radius:999px;padding:16px;font-size:22px;font-weight:600;background:var(--band);color:#fff}
+.btn.alt{background:none;border:3px solid var(--line);color:var(--ink)}
+.btn[hidden]{display:none}
+.cf{position:absolute;top:-20px;width:12px;height:18px;border-radius:3px;animation:fall 2.6s ease-in forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+.note{font-size:14px;color:var(--soft);margin:18px 0}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<section class="screen tabbed on" id="today">
+  <header><div class="wrap"><h1>Mes versets</h1><p id="hello">Un nouveau verset chaque jour.</p><div id="streak"></div></div></header>
+  <div class="wrap" id="todayBody"></div>
+</section>
+
+<section class="screen tabbed" id="mine">
+  <header><div class="wrap"><h1>Appris</h1><p id="mineSub"></p></div></header>
+  <div class="wrap"><div class="list" id="mineList"></div></div>
+</section>
+
+<section class="screen tabbed" id="bible">
+  <header><div class="wrap"><h1>La Bible</h1><p>Louis Segond 1910. Choisis n’importe quel verset.</p></div></header>
+  <div class="wrap" id="bibleBody"></div>
+</section>
+
+<section class="screen" id="verseScr">
+  <div class="top"><button class="icon" id="back1" aria-label="Retour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><span style="flex:1"></span><button class="icon" id="say" aria-label="Écouter le verset"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></button></div>
+  <div class="wrap">
+    <h2 id="vref"></h2>
+    <p class="vtext" id="vtext"></p>
+    <button class="pick" id="pickBtn" hidden>Apprendre ce verset aujourd’hui</button>
+    <div id="levels"></div>
+  </div>
+</section>
+
+<section class="screen" id="play">
+  <div class="top"><button class="icon" id="back2" aria-label="Arrêter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button><b id="ptitle"></b><span class="icon"></span></div>
+  <div class="bar"><i id="pbar"></i></div>
+  <div id="stage"><div class="wrap"><p id="pref"></p><p id="verse"></p></div></div>
+  <div id="pad"></div>
+</section>
+
+<section class="screen" id="done">
+  <h2 id="dtitle">Bravo !</h2>
+  <div class="big" id="dstars"></div>
+  <p id="dmsg"></p>
+  <button class="btn" id="dnext"></button>
+  <button class="btn alt" id="dagain">Rejouer</button>
+  <button class="btn alt" id="dback">Retour</button>
+</section>
+
+<nav id="tabs">
+  <button data-t="today" class="sel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>Aujourd’hui</button>
+  <button data-t="mine"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="m12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z"/></svg>Appris</button>
+  <button data-t="bible"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M3 5.5c3-1 6-1 9 1 3-2 6-2 9-1V19c-3-1-6-1-9 1-3-2-6-2-9-1z"/><path d="M12 6.5V20"/></svg>Bible</button>
+</nav>
+
+<script>
+/*FAMOUS*/
+{
+const LV=[
+ {n:'Remplir les blancs',c:'var(--l1)'},
+ {n:'Reconstruire',c:'var(--l2)'},
+ {n:'Première lettre',c:'var(--l3)'},
+ {n:'Écrire le verset',c:'var(--l4)'}
+];
+const ICON=[
+ '<svg viewBox="0 0 40 40"><path fill="#ffd1ec" d="M20 2c1.6 10 4 14.4 16 18-12 3.6-14.4 8-16 18-1.6-10-4-14.4-16-18C16 16.4 18.4 12 20 2z"/></svg>',
+ '<svg viewBox="0 0 40 40"><path fill="#bfe6ff" d="m20 2 5.2 9 10.4.2-5.2 8.8 5.2 8.8-10.4.2L20 38l-5.2-9-10.4-.2 5.2-8.8-5.2-8.8 10.4-.2z"/></svg>',
+ '<svg viewBox="0 0 40 40"><path fill="#e2ff9e" d="m20 2 4 7.5 8.3-2-2 8.3L38 20l-7.7 4.2 2 8.3-8.3-2L20 38l-4-7.5-8.3 2 2-8.3L2 20l7.7-4.2-2-8.3 8.3 2z"/></svg>',
+ '<svg viewBox="0 0 40 40"><path fill="#ffe08a" d="M4 14l8 7 8-13 8 13 8-7-3 20H7z"/><circle cx="4" cy="11" r="3" fill="#ffe08a"/><circle cx="20" cy="5" r="3" fill="#ffe08a"/><circle cx="36" cy="11" r="3" fill="#ffe08a"/></svg>'
+];
+/* days before the next review, by mastery box (1 = new) */
+const GAP=[0,1,2,4,7,14,30];
+const BOXNAME=['','Nouveau','En cours','Bien','Très bien','Super','Par cœur'];
+const BOXCOL=['','#c2187a','#c2187a','#0b6fc4','#0b6fc4','#3f7d06','#b86e00'];
+const MAXREVIEW=6;
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>s.toLowerCase().replace(/œ/g,'oe').replace(/æ/g,'ae').normalize('NFD').replace(/\p{M}/gu,'');
+const pad2=n=>String(n).padStart(2,'0');
+const dstr=d=>d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());
+const today=()=>dstr(new Date());
+const addDays=(s,n)=>{const [y,m,d]=s.split('-').map(Number);return dstr(new Date(y,m-1,d+n))};
+
+/* ---------- state ---------- */
+const KEY='versets.v2';
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){S=null}
+if(!S||S.v!==2)S={v:2,cur:null,poolPos:0,learnt:{},stars:{},day:null,streak:{n:0,last:''}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const stars=(ref,l)=>(S.stars[ref]&&S.stars[ref][l])||0;
+
+/* ---------- bible + pool ---------- */
+let BIBLE=null,TAIL=null,loading=null;
+const POOL=FAMOUS.map(([ref,label,text])=>({ref,label,text}));
+function bookName(b,single){let n=b.n.replace(/^III /,'3 ').replace(/^II /,'2 ').replace(/^I /,'1 ');if(single&&n==='Psaumes')n='Psaume';if(n==='Cantique')n='Cantique des cantiques';return n}
+const TITLE=/(David|Psaume|Cantique|chantres|Asaph|Coré|Salomon|Moïse|montées|Héman|Éthan|Prière|Louange|Maskil|cantique)/;
+function verseFromBible(bi,c,v){
+  const b=BIBLE.b[bi];let t=b.c[c-1][v-1];
+  if(b.id==='PSA'&&v===1&&t.includes('\n')){const i=t.indexOf('\n');const f=t.slice(0,i);if(TITLE.test(f)&&f.length<140)t=t.slice(i+1)}
+  return {ref:b.id+' '+c+':'+v,label:bookName(b,true)+' '+c+':'+v,text:t};
+}
+function loadBible(){
+  if(BIBLE)return Promise.resolve(BIBLE);
+  if(loading)return loading;
+  loading=fetch('bible.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(j=>{BIBLE=j;buildTail();return j}).catch(e=>{loading=null;throw e});
+  return loading;
+}
+/* after the famous verses: the rest of the Bible, complete sentences only, shortest first, Psalms/Proverbs/Gospels before the rest */
+function buildTail(){
+  const known=new Set(POOL.map(p=>p.ref.replace(/-\d+$/,'')));
+  const grp=id=>['PSA','PRO','JHN','MAT','LUK','MRK'].includes(id)?0:BIBLE.b.findIndex(b=>b.id===id)>=39?1:2;
+  const out=[];
+  BIBLE.b.forEach((b,bi)=>b.c.forEach((ch,ci)=>ch.forEach((t,vi)=>{
+    const ref=b.id+' '+(ci+1)+':'+(vi+1);if(known.has(ref))return;
+    const n=(t.match(/[\p{L}]+/gu)||[]).length;
+    if(n<3||n>24||!/^[A-ZÀ-Ý]/.test(t)||!/[.!]$/.test(t))return;
+    out.push([grp(b.id),n,bi,ci+1,vi+1]);
+  })));
+  out.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+  TAIL=out;
+}
+function poolAt(i){
+  if(i<POOL.length)return Object.assign({pi:i},POOL[i]);
+  if(!TAIL)return undefined;
+  const t=TAIL[i-POOL.length];if(!t)return null;
+  return Object.assign({pi:i},verseFromBible(t[2],t[3],t[4]));
+}
+function nextNew(from){
+  for(let i=from;;i++){
+    const p=poolAt(i);
+    if(p===undefined){loadBible().then(()=>{if(!S.cur){S.cur=nextNew(S.poolPos);save();render()}}).catch(()=>{});return null}
+    if(p===null)return null;
+    if(!S.learnt[p.ref]){S.poolPos=i;return p}
+  }
+}
+
+/* ---------- daily routine ---------- */
+function ensureDay(){
+  const t=today();
+  if(S.day&&S.day.date===t)return;
+  if(!S.cur)S.cur=nextNew(S.poolPos);
+  const all=Object.keys(S.learnt).filter(r=>S.learnt[r].added!==t);
+  let due=all.filter(r=>S.learnt[r].due<=t).sort((a,b)=>S.learnt[a].box-S.learnt[b].box||(S.learnt[a].due<S.learnt[b].due?-1:1));
+  if(due.length<3){
+    const extra=all.filter(r=>!due.includes(r)).sort((a,b)=>S.learnt[a].last<S.learnt[b].last?-1:1);
+    due=due.concat(extra.slice(0,3-due.length));
+  }
+  due=due.slice(0,MAXREVIEW);
+  S.day={date:t,review:due,rIdx:0,rDone:due.length===0,newDone:false,rRes:[]};
+  save();
+}
+function markActive(){
+  const t=today();if(S.streak.last===t)return;
+  S.streak.n=S.streak.last===addDays(t,-1)?S.streak.n+1:1;S.streak.last=t;
+}
+
+/* ---------- sounds ---------- */
+let ac=null;
+function beep(f,d,type){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(.12,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+const good=()=>{beep(660,.12);setTimeout(()=>beep(880,.15),90)};
+const bad=()=>beep(180,.2,'triangle');
+
+/* ---------- navigation ---------- */
+let tab='today';
+function show(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));
+  const isTab=['today','mine','bible'].includes(id);
+  $('tabs').classList.toggle('on',isTab);
+  if(isTab){tab=id;document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('sel',b.dataset.t===id))}
+  window.scrollTo(0,0);
+}
+function goTab(t){tab=t;render();show(t)}
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)goTab(b.dataset.t)});
+function render(){ensureDay();renderToday();renderMine();renderBible()}
+
+const sun='<svg viewBox="0 0 24 24" fill="#ffb703"><circle cx="12" cy="12" r="5"/><g stroke="#ffb703" stroke-width="2.2" stroke-linecap="round"><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></g></svg>';
+const brief=t=>esc(t).replace(/\n/g,'<br>');
+function levelDots(ref){return '<div class="dots">'+LV.map((l,j)=>`<i class="${stars(ref,j)?'f':''}"></i>`).join('')+'</div>'}
+
+function renderToday(){
+  const d=S.day,n=Object.keys(S.learnt).length;
+  const st=S.streak.n&&(S.streak.last===today()||S.streak.last===addDays(today(),-1))?S.streak.n:0;
+  $('streak').innerHTML=st?`<span class="streak">${sun}${st} jour${st>1?'s':''} de suite</span>`:'';
+  $('hello').textContent=n?`${n} verset${n>1?'s':''} appris. Bravo !`:'Un nouveau verset chaque jour.';
+  let h='';
+  if(d.newDone&&!S.cur){h+=`<div class="big-card ok"><div class="lab">Verset du jour</div><div class="ref">Appris !</div><p class="txt">Reviens demain pour un nouveau verset.</p><button class="lnk" id="moreNew">Apprendre un autre verset maintenant</button></div>`}
+  else if(S.cur){
+    const c=S.cur,started=LV.some((l,j)=>stars(c.ref,j));
+    h+=`<div class="big-card new"><div style="display:flex;justify-content:space-between;align-items:center"><div class="lab">${d.newDone?'Encore un verset':'Verset du jour'}</div>${levelDots(c.ref)}</div><div class="ref">${esc(c.label)}</div><p class="txt">${brief(c.text)}</p><button class="go" id="goNew">${started?'Continuer':'Commencer'}</button>${c.pi!==undefined?'<button class="lnk" id="skip">Proposer un autre verset</button>':''}</div>`;
+  }else h+=`<div class="big-card new"><div class="lab">Verset du jour</div><p class="txt">Chargement…</p></div>`;
+  if(d.review.length){
+    if(d.rDone){
+      const ok=d.rRes.filter(Boolean).length;
+      h+=`<div class="big-card ok"><div class="lab">Révision du jour</div><div class="ref">Terminée !</div><p class="txt">${ok} sur ${d.review.length} sans trop d’erreurs.</p><button class="go" id="goRev">Réviser encore</button></div>`;
+    }else{
+      const left=d.review.length-d.rIdx;
+      h+=`<div class="big-card rev"><div class="lab">Révision du jour</div><div class="ref">${left} verset${left>1?'s':''} à réviser</div><p class="txt">${d.review.slice(d.rIdx).map(r=>esc(S.learnt[r].label)).join(' · ')}</p><button class="go" id="goRev">${d.rIdx?'Continuer':'C’est parti'}</button></div>`;
+    }
+  }else if(!n){h+=`<p class="note">Quand un verset est appris (les 4 niveaux), il revient ensuite en révision : demain, puis dans 2 jours, 4 jours, une semaine… Un verset difficile revient plus souvent.</p>`}
+  $('todayBody').innerHTML=h+'<div style="height:20px"></div>';
+}
+$('todayBody').addEventListener('click',e=>{
+  const id=e.target.closest('button')?.id;
+  if(id==='goNew')openVerse(S.cur,'cur');
+  if(id==='skip'){S.cur=nextNew((S.cur.pi||0)+1);save();renderToday()}
+  if(id==='moreNew'){S.cur=nextNew(S.poolPos);save();renderToday()}
+  if(id==='goRev'){if(S.day.rDone){S.day.rDone=false;S.day.rIdx=0;S.day.rRes=[];}startReview()}
+});
+
+function renderMine(){
+  const refs=Object.keys(S.learnt).sort((a,b)=>S.learnt[b].added<S.learnt[a].added?-1:1);
+  $('mineSub').textContent=refs.length?`${refs.length} verset${refs.length>1?'s':''} appris`:'Rien encore : commence par le verset du jour !';
+  $('mineList').innerHTML=refs.map(r=>{const L=S.learnt[r];return `<button class="vc" data-r="${esc(r)}"><div class="t"><b>${esc(L.label)}</b><span>${esc(L.text.replace(/\n/g,' '))}</span></div><span class="lvl" style="background:${BOXCOL[L.box]}">${BOXNAME[L.box]}</span></button>`}).join('');
+}
+$('mineList').addEventListener('click',e=>{const b=e.target.closest('.vc');if(b){const L=S.learnt[b.dataset.r];openVerse({ref:b.dataset.r,label:L.label,text:L.text},'learnt')}});
+
+/* ---------- bible browser ---------- */
+let BV={b:null,c:null};
+function renderBible(){
+  const el=$('bibleBody');
+  if(!BIBLE){
+    el.innerHTML='<h3>Prochains versets du jour</h3><div class="list">'+upcoming()+'</div><p class="note" id="bload">Chargement de la Bible…</p>';
+    if(tab==='bible')loadBible().then(renderBible).catch(()=>{const n=$('bload');if(n)n.textContent='La Bible n’a pas pu être chargée. Vérifie la connexion puis réessaie.'});
+    return;
+  }
+  const B=BIBLE.b;let h='';
+  if(BV.b===null){
+    h+='<h3>Prochains versets du jour</h3><div class="list">'+upcoming()+'</div>';
+    h+='<h3>Ancien Testament</h3><div class="grid">'+B.slice(0,39).map((b,i)=>`<button class="gb" data-b="${i}">${esc(bookName(b))}</button>`).join('')+'</div>';
+    h+='<h3>Nouveau Testament</h3><div class="grid">'+B.slice(39).map((b,i)=>`<button class="gb" data-b="${i+39}">${esc(bookName(b))}</button>`).join('')+'</div>';
+  }else{
+    const b=B[BV.b];
+    h+=`<div class="crumbs"><button data-nav="root">← Livres</button>${BV.c?`<button data-nav="book">${esc(bookName(b))}</button>`:''}</div>`;
+    if(!BV.c){h+=`<h3>${esc(bookName(b))}</h3><div class="grid n">`+b.c.map((c,i)=>`<button class="gb" data-c="${i+1}">${i+1}</button>`).join('')+'</div>'}
+    else{h+=`<h3>${esc(bookName(b,true))} ${BV.c}</h3>`+b.c[BV.c-1].map((t,i)=>`<button class="vrow" data-v="${i+1}"><sup>${i+1}</sup><span>${brief(t)}</span></button>`).join('')}
+  }
+  el.innerHTML=h+'<p class="note">Texte : Louis Segond 1910, domaine public.</p>';
+}
+function upcoming(){
+  const out=[];
+  for(let i=S.poolPos;out.length<5;i++){const p=poolAt(i);if(!p)break;if(S.learnt[p.ref]||(S.cur&&S.cur.ref===p.ref))continue;out.push(p)}
+  return out.map(p=>`<button class="vc" data-pi="${p.pi}"><div class="t"><b>${esc(p.label)}</b><span>${esc(p.text.replace(/\n/g,' '))}</span></div></button>`).join('');
+}
+$('bibleBody').addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;const d=t.dataset;
+  if(d.pi!==undefined){openVerse(poolAt(+d.pi),'preview');return}
+  if(d.nav==='root'){BV={b:null,c:null}}
+  else if(d.nav==='book'){BV.c=null}
+  else if(d.b!==undefined){BV={b:+d.b,c:null}}
+  else if(d.c!==undefined){BV.c=+d.c}
+  else if(d.v!==undefined){const v=verseFromBible(BV.b,BV.c,+d.v);openVerse(S.learnt[v.ref]?Object.assign(v,{text:S.learnt[v.ref].text}):v,S.learnt[v.ref]?'learnt':'preview');return}
+  renderBible();window.scrollTo(0,0);
+});
+
+/* ---------- verse screen ---------- */
+let VS=null; // {v, ctx}
+function openVerse(v,ctx){
+  VS={v,ctx};
+  $('vref').textContent=v.label;
+  $('vtext').innerHTML=brief(v.text);
+  $('pickBtn').hidden=ctx!=='preview';
+  const nxt=LV.findIndex((l,j)=>!stars(v.ref,j));
+  $('levels').innerHTML=LV.map((l,j)=>{const s=stars(v.ref,j);const isNext=j===(nxt<0?3:nxt);return `<button class="lv c${j+1}${isNext?' next':''}" data-l="${j}"><div class="row">${ICON[j]}<div><b>Niveau ${j+1}</b><small>${l.n}</small></div><span class="st">${s?'★'.repeat(s)+'☆'.repeat(3-s):''}</span></div><span class="go">${s?'Rejouer':'Jouer'}</span></button>`}).join('');
+  show('verseScr');
+}
+$('levels').addEventListener('click',e=>{const b=e.target.closest('.lv');if(b)start(VS.v,+b.dataset.l,{type:'learn'})});
+$('pickBtn').addEventListener('click',()=>{const v=VS.v;S.cur={ref:v.ref,label:v.label,text:v.text,pi:v.pi};save();VS.ctx='cur';goTab('today')});
+$('back1').addEventListener('click',()=>goTab(tab));
+$('say').addEventListener('click',()=>{
+  try{const v=VS.v;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(v.text.replace(/\n/g,' ')+' . '+v.label.replace(':',', verset '));u.lang='fr-FR';u.rate=.85;speechSynthesis.speak(u)}catch(e){}
+});
+
+/* ---------- game engine ---------- */
+function tok(text){
+  const out=[];const re=/[\p{L}\p{M}]+/gu;let last=0,m;
+  while((m=re.exec(text))){
+    if(m.index>last)out.push({s:text.slice(last,m.index)});
+    const w=m[0];out.push({w,k:norm(w),u:[...w].map(ch=>({ch,k:norm(ch)}))});
+    last=m.index+w.length;
+  }
+  if(last<text.length)out.push({s:text.slice(last)});
+  return out;
+}
+const sepHtml=s=>esc(s).replace(/\n/g,'<br>');
+let G=null;
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function start(v,l,mode){
+  const T=tok(v.text);
+  const words=T.map((t,i)=>t.w?i:-1).filter(i=>i>=0);
+  let blanks;
+  if(l===0){
+    const cand=words.filter(i=>T[i].w.length>=3);
+    const n=Math.max(2,Math.round(cand.length*.4));
+    blanks=new Set(shuffle(cand.slice()).slice(0,Math.min(n,cand.length)));
+  }else blanks=new Set(words);
+  const order=words.filter(i=>blanks.has(i));
+  G={l,v,T,order,mode,pos:0,typed:'',miss:0,wrongHere:0,bank:shuffle(order.slice()),filled:new Set(),just:-1};
+  document.documentElement.style.setProperty('--hl',LV[l].c);
+  if(mode.type==='review'){$('ptitle').textContent=`Révision ${S.day.rIdx+1} sur ${S.day.review.length}`;$('pref').textContent=v.label;}
+  else{$('ptitle').textContent='Niveau '+(l+1)+' · '+LV[l].n;$('pref').textContent=''}
+  $('pbar').style.background=LV[l].c;
+  renderPad();draw();show('play');
+}
+function chipLabel(i){const nx=G.T[i+1];return G.T[i].w+(nx&&nx.s&&/^[’']/.test(nx.s)?'’':'')}
+function draw(){
+  const {T,l,order,pos}=G;const curI=order[pos];
+  let h='';
+  T.forEach((t,i)=>{
+    if(t.s!==undefined){h+=sepHtml(t.s);return}
+    if(!G.order.includes(i)||G.filled.has(i)){h+=`<span class="w${i===G.just?' just':''}">${esc(t.w)}</span>`;return}
+    const isCur=i===curI;let inner='';
+    if(l<=1){inner='&nbsp;'.repeat(Math.max(2,Math.ceil(t.w.length*1.1)))}
+    else{
+      let k=0,shown='';const typedLen=isCur?G.typed.length:0;
+      t.u.forEach(u=>{if(k+u.k.length<=typedLen)shown+=u.ch;k+=u.k.length});
+      const left=[...t.w].slice([...shown].length);
+      inner=esc(shown)+(l===2?(shown?'':esc(left[0]||''))+'<span class="ghost">'+'·'.repeat(Math.max(0,left.length-(shown?0:1)))+'</span>':'<span class="ghost">'+(shown?'':'···')+'</span>');
+    }
+    h+=`<span class="slot${isCur?' cur':''}" ${isCur?'id="curslot"':''}>${inner}</span>`;
+  });
+  $('verse').innerHTML=h;
+  $('pbar').style.width=(100*pos/order.length)+'%';
+  const c=$('curslot');if(c)c.scrollIntoView({block:'nearest',behavior:'smooth'});
+  if(l<=1)$('bank').innerHTML=G.bank.map((i,j)=>`<button class="chip" data-j="${j}">${esc(chipLabel(i))}</button>`).join('');
+}
+function renderPad(){
+  const help='<div class="tools"><button class="help" id="help">Un indice</button></div>';
+  if(G.l<=1)$('pad').innerHTML='<div class="bank" id="bank"></div>'+help;
+  else $('pad').innerHTML='<div class="kb">'+['azertyuiop','qsdfghjklm','wxcvbn'].map(r=>'<div class="kr">'+[...r].map(c=>`<button class="k" data-c="${c}">${c}</button>`).join('')+'</div>').join('')+'</div>'+help;
+}
+$('pad').addEventListener('click',e=>{
+  if(e.target.closest('#help'))return hint();
+  const ch=e.target.closest('.chip'),k=e.target.closest('.k');
+  if(ch)pick(+ch.dataset.j,ch);
+  if(k)key(k.dataset.c,k);
+});
+function shakeEl(el){if(!el)return;el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake')}
+function glowEl(el){if(!el)return;el.classList.remove('glow');void el.offsetWidth;el.classList.add('glow')}
+function pick(j,el){
+  if(G.pos>=G.order.length)return;
+  if(G.T[G.bank[j]].k===G.T[G.order[G.pos]].k){G.bank.splice(j,1);fill()}
+  else{G.miss++;bad();shakeEl(el)}
+}
+function fill(){
+  const i=G.order[G.pos];G.filled.add(i);G.just=i;G.pos++;G.typed='';G.wrongHere=0;good();
+  draw();if(G.pos>=G.order.length)setTimeout(finish,500);
+}
+function key(c,el){
+  if(!G||G.l<2||G.pos>=G.order.length)return;
+  const want=G.T[G.order[G.pos]].k;
+  if(want[G.typed.length]===c){G.typed+=c;G.wrongHere=0;if(G.typed===want)fill();else{beep(520,.06);draw()}}
+  else{G.miss++;G.wrongHere++;bad();shakeEl(el||document.querySelector(`.k[data-c="${c}"]`));
+    if(G.wrongHere>=3)glowEl(document.querySelector(`.k[data-c="${want[G.typed.length]}"]`))}
+}
+function hint(){
+  if(!G||G.pos>=G.order.length)return;
+  G.miss++;const want=G.T[G.order[G.pos]].k;
+  if(G.l<=1){const j=G.bank.findIndex(i=>G.T[i].k===want);glowEl(document.querySelector(`.chip[data-j="${j}"]`))}
+  else{G.typed+=want[G.typed.length];G.wrongHere=0;if(G.typed===want)fill();else draw()}
+}
+document.addEventListener('keydown',e=>{
+  if(!$('play').classList.contains('on')||!G||G.l<2||e.ctrlKey||e.metaKey||e.altKey)return;
+  const c=norm(e.key);if(/^[a-z]$/.test(c)){e.preventDefault();key(c)}
+});
+$('back2').addEventListener('click',()=>{if(G.mode.type==='review')goTab('today');else openVerse(G.v,VS?VS.ctx:'cur')});
+
+/* ---------- review ---------- */
+function startReview(){
+  ensureDay();const d=S.day;
+  if(d.rIdx>=d.review.length){d.rDone=true;save();goTab('today');return}
+  const r=d.review[d.rIdx],L=S.learnt[r];
+  start({ref:r,label:L.label,text:L.text},L.box<=2?2:3,{type:'review'});
+}
+
+/* ---------- end of a game ---------- */
+let after=null;
+function finish(){
+  const n=G.order.length,m=G.miss,t=today();
+  const s=m===0?3:m<=Math.max(2,Math.round(n/6))?2:1;
+  const ref=G.v.ref;
+  S.stars[ref]=S.stars[ref]||{};S.stars[ref][G.l]=Math.max(stars(ref,G.l),s);
+  markActive();
+  let title=s===3?'Parfait !':s===2?'Très bien !':'Bravo !',msg=G.v.label+' · '+(m?m+(m>1?' erreurs':' erreur'):'sans erreur'),next='',again=true;
+  if(G.mode.type==='review'){
+    const L=S.learnt[ref];const okR=s>=2;
+    if(okR)L.box=Math.min(6,L.box+1);else{L.box=1;L.lapses=(L.lapses||0)+1}
+    L.due=addDays(t,GAP[L.box]);L.last=t;
+    S.day.rRes[S.day.rIdx]=okR;S.day.rIdx++;
+    const more=S.day.rIdx<S.day.review.length;
+    if(!more)S.day.rDone=true;
+    msg+=okR?' · On le revoit dans '+GAP[L.box]+(GAP[L.box]>1?' jours':' jour'):' · On le revoit demain';
+    next=more?'Verset suivant →':'Terminé';after=more?'review':'today';again=false;
+  }else{
+    const isCur=S.cur&&S.cur.ref===ref;
+    if(G.l===3&&!S.learnt[ref]){
+      S.learnt[ref]={label:G.v.label,text:G.v.text,added:t,box:1,due:addDays(t,1),last:t,lapses:0};
+      if(isCur){S.cur=null;S.day.newDone=true;S.poolPos=Math.max(S.poolPos,(G.v.pi??-1)+1)}
+      title='Verset appris !';msg=G.v.label+' · Il reviendra demain en révision.';
+      next='Retour à aujourd’hui';after='today';
+    }else if(G.l<3){next='Niveau '+(G.l+2)+' →';after='nextLevel'}
+    else{next='Retour à aujourd’hui';after='today'}
+  }
+  save();
+  $('dtitle').textContent=title;
+  $('dstars').textContent='★'.repeat(s)+'☆'.repeat(3-s);
+  $('dmsg').textContent=msg;
+  $('dnext').textContent=next;
+  $('dagain').hidden=!again;
+  $('dback').textContent=G.mode.type==='review'?'Arrêter pour aujourd’hui':'Retour au verset';
+  show('done');confetti();
+  [523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.18),i*120));
+}
+function confetti(){
+  const d=$('done');d.querySelectorAll('.cf').forEach(x=>x.remove());
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const cols=['#ff5fb8','#2fa8ff','#7ccf12','#ffb703','#2346b8'];
+  for(let i=0;i<40;i++){const c=document.createElement('i');c.className='cf';c.style.left=Math.random()*100+'%';c.style.background=cols[i%5];c.style.animationDelay=(Math.random()*.8)+'s';d.appendChild(c)}
+}
+$('dnext').addEventListener('click',()=>{
+  if(after==='review')startReview();
+  else if(after==='nextLevel')start(G.v,G.l+1,{type:'learn'});
+  else goTab('today');
+});
+$('dagain').addEventListener('click',()=>start(G.v,G.l,G.mode));
+$('dback').addEventListener('click',()=>{if(G.mode.type==='review')goTab('today');else openVerse(G.v,S.learnt[G.v.ref]?'learnt':(VS?VS.ctx:'cur'))});
+
+/* new day while the app stays open */
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.day&&S.day.date!==today()&&['today','mine','bible'].includes(tab))render()});
+
+render();show('today');
+if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+}
+</script>
+</body>
+</html>
