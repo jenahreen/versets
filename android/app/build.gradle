@@ -1,0 +1,25 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'io.github.jenahreen.versets'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'io.github.jenahreen.versets'
+        minSdk 21
+        targetSdk 36
+        // Augmenter versionCode de 1 à chaque nouvel envoi sur le Play Store
+        versionCode 1
+        versionName '1.0'
+    }
+    buildTypes {
+        release { minifyEnabled false }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.+'
+}

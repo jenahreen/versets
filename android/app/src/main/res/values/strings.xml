@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="appName">Mes versets</string>
+    <string name="launchUrl">https://jenahreen.github.io/versets/</string>
+    <string name="providerAuthority">io.github.jenahreen.versets.fileprovider</string>
+    <string name="assetStatements" translatable="false">[{\"relation\": [\"delegate_permission/common.handle_all_urls\"], \"target\": {\"namespace\": \"web\", \"site\": \"https://jenahreen.github.io\"}}]</string>
+</resources>
