@@ -5,7 +5,7 @@ android {
     compileSdk 36
     defaultConfig {
         applicationId 'io.github.jenahreen.versets'
-        minSdk 21
+        minSdk 24
         targetSdk 36
         // Augmenter versionCode de 1 à chaque nouvel envoi sur le Play Store
         versionCode 1
@@ -21,5 +21,5 @@ android {
 }
 
 dependencies {
-    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.+'
+    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.8.0'
 }
